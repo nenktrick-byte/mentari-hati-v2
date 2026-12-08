@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Firestore Catalog Tools</title>
+</head>
+<body style="background:#0f172a; color:#f8fafc; font-family:sans-serif; padding:40px;">
+  <h2>🔍 Firestore Catalog Checker & Cleaner</h2>
+  
+  <div style="margin-bottom:20px; display:flex; gap:12px; flex-wrap:wrap;">
+    <button onclick="runCheck()" style="background:#1e40af; color:white; border:none; padding:10px 20px; border-radius:6px; cursor:pointer; font-weight:bold;">📋 Tampilkan Data</button>
+    <button onclick="cleanStaleData()" style="background:#065f46; color:white; border:none; padding:10px 20px; border-radius:6px; cursor:pointer; font-weight:bold;">🧹 Bersihkan Data Lama (Flat Keys)</button>
+    <button onclick="markAllPendingReady()" style="background:#92400e; color:white; border:none; padding:10px 20px; border-radius:6px; cursor:pointer; font-weight:bold;">⚠️ Hapus Semua Status Pending</button>
+  </div>
+  
+  <div id="output" style="background:#1e293b; padding:20px; border-radius:8px; font-family:monospace; white-space:pre-wrap; border:1px solid #334155; min-height:200px;">
+    Klik tombol di atas untuk memulai...
+  </div>
+
+  <script type="module">
+    import { db } from './js/firebase-config.js?v=16.0';
+    import { collection, getDocs, setDoc, doc, deleteField } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const out = document.getElementById('output');
+    
+    window.runCheck = async function() {
+      out.textContent = '⏳ Loading Firestore data...';
+      out.style.color = '#f8fafc';
+      try {
+        const colRef = collection(db, 'asset_catalog');
+        const snap = await getDocs(colRef);
+        
+        let result = `Found ${snap.size} documents in 'asset_catalog':\n\n`;
+        
+        snap.forEach(docSnap => {
+          const data = docSnap.data();
+          // Detect flat keys
+          const flatKeys = Object.keys(data).filter(k => k.startsWith('assets.'));
+          const nestedKeys = data.assets ? Object.keys(data.assets) : [];
+          
+          result += `📄 Document [${docSnap.id}]:\n`;
+          if (flatKeys.length > 0) result += `  ⚠️ FLAT KEYS: ${flatKeys.join(', ')}\n`;
+          if (nestedKeys.length > 0) result += `  ✅ NESTED: assets.{${nestedKeys.join(', ')}}\n`;
+          result += `  ${JSON.stringify(data, null, 2)}\n\n`;
+        });
+        
+        out.textContent = result;
+      } catch (err) {
+        out.textContent = `❌ Error: ${err.message}`;
+        out.style.color = '#f87171';
+      }
+    };
+    
+    window.cleanStaleData = async function() {
+      out.textContent = '⏳ Membersihkan flat keys lama di Firestore...\n';
+      out.style.color = '#f8fafc';
+      try {
+        const colRef = collection(db, 'asset_catalog');
+        const snap = await getDocs(colRef);
+        let cleaned = 0;
+        
+        for (const docSnap of snap.docs) {
+          const data = docSnap.data();
+          const flatKeys = Object.keys(data).filter(k => k.startsWith('assets.'));
+          
+          if (flatKeys.length > 0) {
+            out.textContent += `  Fixing [${docSnap.id}]: ${flatKeys.join(', ')}\n`;
+            
+            // Build new nested assets from flat keys
+            const newAssets = { ...(data.assets || {}) };
+            const deleteFields = {};
+            
+            for (const flatKey of flatKeys) {
+              const assetType = flatKey.replace('assets.', '');
+              // Only merge if not already in nested
+              if (!newAssets[assetType]) {
+                newAssets[assetType] = data[flatKey];
+              }
+              deleteFields[flatKey] = deleteField();
+            }
+            
+            // Write nested + delete flat
+            const docRef = doc(db, 'asset_catalog', docSnap.id);
+            await setDoc(docRef, {
+              ...deleteFields,
+              assets: newAssets,
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+            
+            cleaned++;
+            out.textContent += `  ✅ Fixed [${docSnap.id}]\n`;
+          }
+        }
+        
+        out.textContent += `\n🏁 Done. Cleaned ${cleaned} documents with stale flat keys.`;
+        out.style.color = '#34d399';
+      } catch (err) {
+        out.textContent += `\n❌ Error: ${err.message}`;
+        out.style.color = '#f87171';
+      }
+    };
+    
+    window.markAllPendingReady = async function() {
+      if (!confirm('Ini akan MENGHAPUS semua status pending sehingga daftar tertunda kosong. Yakin?')) return;
+      out.textContent = '⏳ Menghapus semua status pending...\n';
+      out.style.color = '#f8fafc';
+      try {
+        const colRef = collection(db, 'asset_catalog');
+        const snap = await getDocs(colRef);
+        let updated = 0;
+        
+        for (const docSnap of snap.docs) {
+          const data = docSnap.data();
+          const assets = { ...(data.assets || {}) };
+          
+          // Also check flat keys
+          for (const [key, value] of Object.entries(data)) {
+            if (key.startsWith('assets.')) {
+              const type = key.replace('assets.', '');
+              if (!assets[type]) assets[type] = value;
+            }
+          }
+          
+          let hasChanged = false;
+          for (const [assetType, info] of Object.entries(assets)) {
+            if (info && info.status === 'pending') {
+              assets[assetType] = { ...info, status: 'missing', updatedAt: new Date().toISOString() };
+              hasChanged = true;
+            }
+          }
+          
+          if (hasChanged) {
+            const docRef = doc(db, 'asset_catalog', docSnap.id);
+            await setDoc(docRef, { assets, updatedAt: new Date().toISOString() }, { merge: true });
+            updated++;
+            out.textContent += `  ✅ Cleared pending from [${docSnap.id}]\n`;
+          }
+        }
+        
+        out.textContent += `\n🏁 Done. Updated ${updated} documents.`;
+        out.style.color = '#34d399';
+      } catch (err) {
+        out.textContent += `\n❌ Error: ${err.message}`;
+        out.style.color = '#f87171';
+      }
+    };
+  </script>
+</body>
+</html>

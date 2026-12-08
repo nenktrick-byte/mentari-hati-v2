@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar — Mentari Hati</title>
+  <meta name="description" content="Daftar akun Mentari Hati sebagai anggota Majelis Zikir." />
+  <link rel="icon" href="img/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0a0f0a;
+      --bg-surface: #111811;
+      --bg-surface-2: #182018;
+      --bg-card: #1a221a;
+      --border-subtle: rgba(255,255,255,0.08);
+      --text-primary: #f0f4f0;
+      --text-secondary: #a8b8a8;
+      --text-muted: #6b7f6b;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --gold-400: #d4a853;
+      --gold-500: #c49a3c;
+      --red-400: #f87171;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: -1;
+      background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(16,185,129,0.07) 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 50% at 80% 80%, rgba(212,168,83,0.05) 0%, transparent 60%);
+    }
+
+    .container {
+      width: 100%; max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 40px 36px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    }
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 32px;
+    }
+    .logo img { width: 40px; height: 40px; border-radius: 10px; }
+    .logo-text { font-size: 1.2rem; font-weight: 800; }
+    .logo-text span { color: var(--emerald-400); }
+
+    /* STATE SCREENS */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
+    .subtitle { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 28px; line-height: 1.6; }
+
+    /* FORM */
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 0.05em; text-transform: uppercase; }
+    label .req { color: var(--gold-400); margin-left: 2px; }
+    input, select {
+      width: 100%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 12px 16px;
+      transition: border-color 0.2s;
+      appearance: none;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--emerald-500); }
+    input[readonly] { opacity: 0.5; cursor: not-allowed; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* AVATAR ROW */
+    .avatar-row {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+    }
+    .avatar-row img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+    .avatar-info { flex: 1; }
+    .avatar-name { font-weight: 700; font-size: 0.95rem; }
+    .avatar-email { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* BUTTONS */
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 14px 20px;
+      border-radius: 12px; border: none;
+      font-family: inherit; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--emerald-500), #34d399); color: #0a0f0a; }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(16,185,129,0.3); }
+    .btn-google {
+      background: #fff; color: #1f2937;
+      border: 1px solid #e5e7eb;
+      font-weight: 600;
+    }
+    .btn-google:hover { background: #f9fafb; }
+    .btn-ghost { background: transparent; color: var(--text-muted); font-size: 0.85rem; }
+    .btn-ghost:hover { color: var(--text-secondary); }
+
+    /* STATUS SCREENS */
+    .status-icon { font-size: 3.5rem; margin-bottom: 16px; text-align: center; }
+    .status-title { font-size: 1.3rem; font-weight: 800; text-align: center; margin-bottom: 12px; }
+    .status-msg { font-size: 0.9rem; color: var(--text-muted); text-align: center; line-height: 1.7; margin-bottom: 24px; }
+
+    .badge-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 99px;
+      font-size: 0.8rem; font-weight: 700;
+      margin: 0 auto 20px; display: block; width: fit-content;
+    }
+    .badge-pending { background: rgba(212,168,83,0.15); color: var(--gold-400); border: 1px solid rgba(212,168,83,0.3); }
+    .badge-blocked { background: rgba(239,68,68,0.1); color: var(--red-400); border: 1px solid rgba(239,68,68,0.3); }
+
+    .divider { height: 1px; background: var(--border-subtle); margin: 24px 0; }
+
+    /* Progress stepper */
+    .steps { display: flex; align-items: center; gap: 0; margin-bottom: 28px; }
+    .step { display: flex; flex-direction: column; align-items: center; flex: 1; }
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700; color: var(--text-muted);
+      background: var(--bg-surface);
+    }
+    .step.done .step-dot { background: var(--emerald-500); border-color: var(--emerald-500); color: #fff; }
+    .step.active .step-dot { border-color: var(--gold-400); color: var(--gold-400); }
+    .step-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; }
+    .step-line { flex: 1; height: 2px; background: var(--border-subtle); margin-top: -16px; }
+    .step-line.done { background: var(--emerald-500); }
+
+    /* Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* Alert */
+    .alert {
+      border-radius: 10px; padding: 12px 16px;
+      font-size: 0.85rem; line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .alert-info { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.25); color: #93c5fd; }
+    .alert-warn { background: rgba(212,168,83,0.1); border: 1px solid rgba(212,168,83,0.25); color: var(--gold-400); }
+    .alert-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: var(--red-400); }
+    .alert-success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: var(--emerald-400); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo">
+    <img src="img/logo.png" alt="Logo Mentari Hati" />
+    <div class="logo-text">Mentari <span>Hati</span></div>
+  </div>
+
+  <!-- ==============================
+       SCREEN 1: Belum login
+  ============================== -->
+  <div id="screen-guest" class="screen">
+    <h1>Bergabung dengan<br/>Mentari Hati</h1>
+    <p class="subtitle">Platform pembinaan digital Majelis Zikir. Login menggunakan akun Google untuk memulai pendaftaran.</p>
+    <button id="btnLoginGoogle" class="btn btn-google">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Masuk dengan Google
+    </button>
+  </div>
+
+  <!-- ==============================
+       SCREEN 2: Form Pendaftaran
+  ============================== -->
+  <div id="screen-form" class="screen">
+    <h1>Lengkapi Profil</h1>
+    <p class="subtitle">Isi data diri Anda untuk mendaftar sebagai anggota Majelis Zikir.</p>
+
+    <div class="steps">
+      <div class="step done"><div class="step-dot">✓</div><div class="step-label">Login</div></div>
+      <div class="step-line done"></div>
+      <div class="step active"><div class="step-dot">2</div><div class="step-label">Isi Profil</div></div>
+      <div class="step-line"></div>
+      <div class="step"><div class="step-dot">3</div><div class="step-label">Menunggu</div></div>
+    </div>
+
+    <div id="avatar-row" class="avatar-row">
+      <img id="avatarImg" src="" alt="" />
+      <div class="avatar-info">
+        <div class="avatar-name" id="avatarName">—</div>
+        <div class="avatar-email" id="avatarEmail">—</div>
+      </div>
+    </div>
+
+    <div id="formAlert"></div>
+
+    <form id="regForm" novalidate>
+      <div class="form-group">
+        <label>Nama Lengkap <span class="req">*</span></label>
+        <input type="text" id="fieldName" placeholder="Nama sesuai identitas" required />
+      </div>
+
+      <div class="form-group">
+        <label>Nomor HP / WhatsApp <span class="req">*</span></label>
+        <input type="tel" id="fieldPhone" placeholder="62812xxxxxxxx" required />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>BKMZ <span class="req">*</span></label>
+          <select id="fieldBkmz" required>
+            <option value="">Pilih BKMZ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Majelis Zikir <span class="req">*</span></label>
+          <select id="fieldMz" required disabled>
+            <option value="">Pilih MZ</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Jabatan <span class="req">*</span></label>
+          <select id="fieldRole" required>
+            <option value="">Pilih Jabatan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pekerjaan <span class="req">*</span></label>
+          <select id="fieldJob" required>
+            <option value="">Pilih Pekerjaan</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="btnDaftar" style="margin-top: 8px;">
+        Kirim Permohonan Pendaftaran
+      </button>
+    </form>
+
+    <div class="divider"></div>
+    <button class="btn btn-ghost" id="btnLogoutFromForm">Keluar dari akun ini</button>
+  </div>
+
+  <!-- ==============================
+       SCREEN 3: Menunggu Persetujuan
+  ============================== -->
+  <div id="screen-pending" class="screen">
+    <div class="steps">
+      <div class="step done"><div class="step-dot">✓</div><div class="step-label">Login</div></div>
+      <div class="step-line done"></div>
+      <div class="step done"><div class="step-dot">✓</div><div class="step-label">Isi Profil</div></div>
+      <div class="step-line done"></div>
+      <div class="step active"><div class="step-dot">3</div><div class="step-label">Menunggu</div></div>
+    </div>
+
+    <div class="status-icon">⏳</div>
+    <div class="status-title">Permohonan Terkirim</div>
+    <div class="badge-status badge-pending">🕐 Menunggu Persetujuan Admin</div>
+    <p class="status-msg">
+      Terima kasih, <strong id="pendingName"></strong>!<br/>
+      Permohonan Anda sudah kami terima dan sedang menunggu persetujuan Admin.<br/><br/>
+      Anda akan mendapat notifikasi setelah akun disetujui.
+    </p>
+    <div class="alert alert-info">
+      ℹ️ Biasanya proses persetujuan memerlukan <strong>1-3 hari kerja</strong>. Pastikan kontak WA Anda aktif.
+    </div>
+    <button class="btn btn-ghost" id="btnLogoutFromPending">Keluar dari akun ini</button>
+  </div>
+
+  <!-- ==============================
+       SCREEN 4: Diblokir
+  ============================== -->
+  <div id="screen-blocked" class="screen">
+    <div class="status-icon">🚫</div>
+    <div class="status-title">Akses Dibatasi</div>
+    <div class="badge-status badge-blocked">Akun Diblokir</div>
+    <p class="status-msg">Akun Anda saat ini tidak memiliki akses ke Mentari Hati. Silakan hubungi Admin BKMZ Anda untuk informasi lebih lanjut.</p>
+    <button class="btn btn-ghost" id="btnLogoutFromBlocked">Keluar dari akun ini</button>
+  </div>
+
+  <!-- ==============================
+       SCREEN 5: Memuat (Loading)
+  ============================== -->
+  <div id="screen-loading" class="screen active" style="text-align:center; padding: 40px 0;">
+    <div style="font-size: 2rem; margin-bottom: 16px; animation: spin 1.5s linear infinite; display:inline-block;">🌀</div>
+    <div style="color: var(--text-muted); font-size: 0.9rem;">Memuat...</div>
+  </div>
+</div>
+
+<script type="module">
+  import { initAuth, loginWithGoogle, logout, waitForAuth } from './js/auth.js?v=16.0';
+  import { auth, db } from './js/firebase-config.js?v=16.0';
+  import { doc, getDoc, setDoc, Timestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+  import { MasterDataService } from './js/master-data.js?v=16.0';
+
+  const SCREENS = ['guest','form','pending','blocked','loading'];
+  function showScreen(name) {
+    SCREENS.forEach(s => {
+      const el = document.getElementById(`screen-${s}`);
+      if (el) el.classList.toggle('active', s === name);
+    });
+  }
+
+  // ------- Auth Initialization -------
+  initAuth();
+  const user = await waitForAuth();
+
+  if (!user) {
+    showScreen('guest');
+  } else {
+    await handleUserState(user);
+  }
+
+  async function handleUserState(user) {
+    showScreen('loading');
+    
+    // FETCH manual dari DB agar status dijamin valid (karena auth.js meresolve di awal)
+    try {
+      const docRef = doc(db, 'users', user.email.toLowerCase());
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        user.dbData = docSnap.data();
+      }
+    } catch(e) {
+      console.error("Gagal load dbData", e);
+    }
+
+    const status = user?.dbData?.status;
+    let role = user?.dbData?.role || user?.dbData?.roleId || '';
+    if (typeof role === 'string') {
+        role = role.toLowerCase().replace(/ /g, '_'); // "Super Admin" -> "super_admin"
+    }
+
+    // Jika sudah aktif atau memiliki role admin/pengurus, langsung ke index
+    if (status === 'active' || role === 'admin' || role === 'admin_pusat' || role === 'super_admin' || role === 'pengurus' || role.includes('admin')) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    if (!user.dbData || !user.dbData.name || status === 'draft') {
+      await showRegistrationForm(user);
+    } else if (status === 'registered' || status === 'pending') {
+      // Sudah mendaftar, menunggu approval
+      document.getElementById('pendingName').textContent = user.dbData.name || user.displayName || '';
+      showScreen('pending');
+    } else if (status === 'blocked' || status === 'inactive') {
+      showScreen('blocked');
+    } else {
+      // Jika user punya data (name) tapi tidak ada status spesifik, anggap aktif (legacy/CSV import)
+      window.location.href = 'index.html';
+    }
+  }
+
+  async function showRegistrationForm(user) {
+    // Pre-fill user info
+    document.getElementById('avatarImg').src = user.photoURL || 'img/logo.png';
+    document.getElementById('avatarName').textContent = user.displayName || '';
+    document.getElementById('avatarEmail').textContent = user.email || '';
+    document.getElementById('fieldName').value = user.displayName || '';
+
+    // Load dropdowns from master data
+    try {
+      const [bkmzs, roles, jobs] = await Promise.all([
+        MasterDataService.getBkmzs(),
+        MasterDataService.getRoles(),
+        MasterDataService.getJobs()
+      ]);
+
+      const bkmzSel = document.getElementById('fieldBkmz');
+      bkmzs.filter(b => b.status === 'active').forEach(b => {
+        const opt = new Option(b.name, b.id);
+        bkmzSel.appendChild(opt);
+      });
+
+      // Cascading: when BKMZ is selected, populate MZ
+      bkmzSel.addEventListener('change', async () => {
+        const mzSel = document.getElementById('fieldMz');
+        mzSel.innerHTML = '<option value="">Pilih MZ</option>';
+        mzSel.disabled = true;
+        if (!bkmzSel.value) return;
+
+        const mzs = await MasterDataService.getMzByBkmz(bkmzSel.value);
+        mzs.forEach(m => {
+          const opt = new Option(m.name, m.id);
+          mzSel.appendChild(opt);
+        });
+        mzSel.disabled = false;
+      });
+
+      // Roles — filter out super_admin dan admin_pusat dari pilihan mandiri
+      const roleSel = document.getElementById('fieldRole');
+      roles.filter(r => r.level <= 3).forEach(r => {
+        roleSel.appendChild(new Option(r.name, r.id));
+      });
+
+      // Jobs
+      const jobSel = document.getElementById('fieldJob');
+      jobs.forEach(j => jobSel.appendChild(new Option(j.name, j.id)));
+
+    } catch(e) {
+      showAlert('warn', '⚠️ Gagal memuat data organisasi. Pastikan koneksi internet aktif.');
+    }
+
+    showScreen('form');
+  }
+
+  // ------- Form Submit -------
+  document.getElementById('regForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearAlert();
+
+    const name = document.getElementById('fieldName').value.trim();
+    const phone = document.getElementById('fieldPhone').value.trim();
+    const bkmzId = document.getElementById('fieldBkmz').value;
+    const mzId = document.getElementById('fieldMz').value;
+    const roleId = document.getElementById('fieldRole').value;
+    const jobId = document.getElementById('fieldJob').value;
+
+    if (!name || !phone || !bkmzId || !mzId || !roleId || !jobId) {
+      return showAlert('error', '❌ Semua kolom harus diisi sebelum mengirim permohonan.');
+    }
+
+    const btn = document.getElementById('btnDaftar');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Mengirim...';
+
+    try {
+      // Ambil nama BKMZ dan MZ untuk ditampilkan (backward compat)
+      const bkmzs = await MasterDataService.getBkmzs();
+      const mzs = await MasterDataService.getMzs();
+      const bkmzObj = bkmzs.find(b => b.id === bkmzId);
+      const mzObj = mzs.find(m => m.id === mzId);
+      const roles = await MasterDataService.getRoles();
+      const jobs = await MasterDataService.getJobs();
+      const roleObj = roles.find(r => r.id === roleId);
+      const jobObj = jobs.find(j => j.id === jobId);
+
+      const user = (await waitForAuth());
+      const emailLower = user.email.toLowerCase();
+
+      await setDoc(doc(db, 'users', emailLower), {
+        name,
+        phone,
+        bkmzId,
+        mzId,
+        roleId,
+        jobId,
+        // Backward-compatible fields
+        asalBkmz: bkmzObj?.name || bkmzId,
+        asalMz: mzObj?.name || mzId,
+        role: roleObj?.id || roleId,
+        job: jobObj?.name || jobId,
+        // Status lifecycle
+        status: 'pending',
+        uid: user.uid,
+        photoURL: user.photoURL || '',
+        email: emailLower,
+        registeredAt: Timestamp.now(),
+        updatedAt: Timestamp.now()
+      }, { merge: true });
+
+      document.getElementById('pendingName').textContent = name;
+      showScreen('pending');
+    } catch(err) {
+      showAlert('error', `❌ Gagal menyimpan: ${err.message}`);
+      btn.disabled = false;
+      btn.textContent = 'Kirim Permohonan Pendaftaran';
+    }
+  });
+
+  // ------- Google Login -------
+  document.getElementById('btnLoginGoogle').addEventListener('click', async () => {
+    try {
+      const user = await loginWithGoogle();
+      if (user) await handleUserState(user);
+    } catch(e) {
+      // error sudah ditangani di loginWithGoogle
+    }
+  });
+
+  // ------- Logout buttons -------
+  ['btnLogoutFromForm','btnLogoutFromPending','btnLogoutFromBlocked'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', async () => {
+      await logout();
+      showScreen('guest');
+    });
+  });
+
+  // ------- Alert helpers -------
+  function showAlert(type, msg) {
+    const el = document.getElementById('formAlert');
+    el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  }
+  function clearAlert() {
+    document.getElementById('formAlert').innerHTML = '';
+  }
+</script>
+</body>
+</html>

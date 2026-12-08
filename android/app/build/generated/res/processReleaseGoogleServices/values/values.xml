@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="default_web_client_id" translatable="false">869454097696-1o26un05i6a4b6g4kausrtvtrvadhq7o.apps.googleusercontent.com</string>
+    <string name="gcm_defaultSenderId" translatable="false">869454097696</string>
+    <string name="google_api_key" translatable="false">AIzaSyD3nRwf5PM6NfaZrDm5AdIYTD8EUOVsnY0</string>
+    <string name="google_app_id" translatable="false">1:869454097696:android:049b1b0c557454c3257b45</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyD3nRwf5PM6NfaZrDm5AdIYTD8EUOVsnY0</string>
+    <string name="google_storage_bucket" translatable="false">mentari-hati-c844c.firebasestorage.app</string>
+    <string name="project_id" translatable="false">mentari-hati-c844c</string>
+</resources>

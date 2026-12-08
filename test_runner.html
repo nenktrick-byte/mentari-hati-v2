@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Unit Test Runner — Mentari Hati</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #111827; color: #F3F4F6; padding: 40px; }
+        h1 { color: #10B981; margin-bottom: 24px; }
+        .test-case { background: #1F2937; padding: 16px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #9CA3AF; }
+        .test-case.pass { border-left-color: #10B981; }
+        .test-case.fail { border-left-color: #EF4444; }
+        .status { font-weight: bold; float: right; }
+        .status.pass { color: #10B981; }
+        .status.fail { color: #EF4444; }
+        pre { background: #374151; padding: 12px; border-radius: 6px; overflow-x: auto; color: #E5E7EB; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Mentari Hati Core Unit Tests</h1>
+    <div id="results"></div>
+
+    <script type="module">
+        import { cache } from './js/cache.js?v=16.0';
+        import { eventBus } from './js/event-bus.js?v=16.0';
+        import { store, AuthState, DataState } from './js/store.js?v=16.0';
+        
+        const results = document.getElementById('results');
+        
+        function assert(desc, assertion) {
+            const div = document.createElement('div');
+            div.className = 'test-case';
+            
+            try {
+                const res = assertion();
+                if (res instanceof Promise) {
+                    res.then(() => {
+                        div.className += ' pass';
+                        div.innerHTML = `<span class="status pass">PASS</span><strong>Testing:</strong> ${desc}`;
+                    }).catch(err => {
+                        div.className += ' fail';
+                        div.innerHTML = `<span class="status fail">FAIL</span><strong>Testing:</strong> ${desc}<pre>${err.stack || err.message}</pre>`;
+                    });
+                } else {
+                    div.className += ' pass';
+                    div.innerHTML = `<span class="status pass">PASS</span><strong>Testing:</strong> ${desc}`;
+                }
+            } catch (err) {
+                div.className += ' fail';
+                div.innerHTML = `<span class="status fail">FAIL</span><strong>Testing:</strong> ${desc}<pre>${err.stack || err.message}</pre>`;
+            }
+            results.appendChild(div);
+        }
+
+        // ============================================
+        // 1. Cache Provider Tests
+        // ============================================
+        assert("Cache: set() and get() value mapping", () => {
+            cache.set('test_key', { a: 123 });
+            const val = cache.get('test_key');
+            if (val.a !== 123) throw new Error("Retrieved value doesn't match expected object");
+            cache.remove('test_key');
+        });
+
+        assert("Cache: expired() key checker", () => {
+            cache.set('expire_key', 'hello', 1); // 1ms expiry
+            return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    try {
+                        const expired = cache.expired('expire_key');
+                        const val = cache.get('expire_key');
+                        if (!expired || val !== null) {
+                            reject(new Error("Cache key should have expired"));
+                        } else {
+                            resolve();
+                        }
+                    } catch(e) { reject(e); }
+                }, 10);
+            });
+        });
+
+        // ============================================
+        // 2. Event Bus Tests
+        // ============================================
+        assert("Event Bus: subscribe() and emit() cycle", () => {
+            let received = null;
+            const unsub = eventBus.subscribe('testEvent', (payload) => {
+                received = payload;
+            });
+            eventBus.emit('testEvent', 'payload_data');
+            unsub();
+            
+            if (received !== 'payload_data') {
+                throw new Error("Subscriber didn't receive emitted payload");
+            }
+            
+            // Check unsubscribe works
+            eventBus.emit('testEvent', 'new_payload');
+            if (received === 'new_payload') {
+                throw new Error("Subscriber should have been unsubscribed");
+            }
+        });
+
+        assert("Event Bus: once() trigger restriction", () => {
+            let count = 0;
+            eventBus.once('onceEvent', () => {
+                count++;
+            });
+            eventBus.emit('onceEvent');
+            eventBus.emit('onceEvent');
+            
+            if (count !== 1) {
+                throw new Error(`Expected listener to trigger once, but triggered ${count} times`);
+            }
+        });
+
+        // ============================================
+        // 3. Store Tests
+        // ============================================
+        assert("Store: selectors and initial states", () => {
+            const auth = store.getAuth();
+            if (auth.state !== AuthState.LOADING) {
+                throw new Error("Initial auth state should be LOADING");
+            }
+        });
+
+        assert("Store: updateState() immutable notifications", () => {
+            let triggered = false;
+            const unsub = store.subscribe('auth', (state) => {
+                if (state.state === AuthState.LOGIN) {
+                    triggered = true;
+                }
+            });
+            
+            store.updateState('auth', { state: AuthState.LOGIN, user: { email: 'test@mentari.com' } });
+            unsub();
+            
+            if (!triggered) {
+                throw new Error("Subscription callback was not triggered for auth state change");
+            }
+            
+            const currentAuth = store.getAuth();
+            if (currentAuth.user.email !== 'test@mentari.com') {
+                throw new Error("Store state was not updated correctly");
+            }
+        });
+
+        // ============================================
+        // 4. Search Engine & Preprocess Tests
+        // ============================================
+        assert("Search: preprocess removes stop words and normalizes", () => {
+            import('./js/search/preprocess.js?v=16.0').then(({ preprocess }) => {
+                const res = preprocess("Aku sering mudah marah kepada anak");
+                if (res.processed !== "mudah marah anak") {
+                    throw new Error(`Expected 'mudah marah anak', got '${res.processed}'`);
+                }
+            });
+        });
+
+        assert("Search: scoring rankings priority", () => {
+            import('./js/search/scorer.js?v=16.0').then(({ scoreItem }) => {
+                const itemTitle = { id: 1, fatwa: 'Ikhlas\nIsi artikel.' };
+                const itemGap   = { id: 2, behaviorGap: 'Ikhlas', fatwa: 'Isi artikel.' };
+                const itemCat   = { id: 3, category: 'Ikhlas', fatwa: 'Isi artikel.' };
+                
+                const scoreTitle = scoreItem(itemTitle, 'ikhlas', ['ikhlas']);
+                const scoreGap   = scoreItem(itemGap, 'ikhlas', ['ikhlas']);
+                const scoreCat   = scoreItem(itemCat, 'ikhlas', ['ikhlas']);
+                
+                if (!scoreTitle || !scoreGap || !scoreCat) {
+                    throw new Error("One or more scorers returned null");
+                }
+                if (scoreTitle.score <= scoreGap.score) {
+                    throw new Error(`Title match score (${scoreTitle.score}) should be higher than gap match score (${scoreGap.score})`);
+                }
+                if (scoreGap.score <= scoreCat.score) {
+                    throw new Error(`Gap match score (${scoreGap.score}) should be higher than category match score (${scoreCat.score})`);
+                }
+            });
+        });
+
+        assert("Search: search engine sorting and index flow", () => {
+            import('./js/search/search-engine.js?v=16.0').then(({ search, buildIndex }) => {
+                const items = [
+                    { id: 1, category: 'Syukur', fatwa: 'Materi Pertama\nIni isi artikel biasa.' },
+                    { id: 2, category: 'Sabar', fatwa: 'Sabar\nIni isi artikel sabar.' },
+                ];
+                
+                buildIndex(items);
+                const results = search(items, 'sabar');
+                
+                if (results.length !== 1) {
+                    throw new Error(`Expected 1 match, got ${results.length}`);
+                }
+                if (results[0].item.id !== 2) {
+                    throw new Error("Search did not return the correct matching item");
+                }
+            });
+        });
+
+        assert("Search: HistoryService operations", () => {
+            import('./js/search/history.js?v=16.0').then(({ saveSearchQuery, getSearchHistory, clearSearchHistory }) => {
+                clearSearchHistory();
+                saveSearchQuery("sabar");
+                saveSearchQuery("ikhlas");
+                
+                const history = getSearchHistory();
+                if (history.length !== 2) {
+                    throw new Error(`Expected 2 items, got ${history.length}`);
+                }
+                if (history[0].keyword !== "ikhlas") {
+                    throw new Error(`Expected newest item 'ikhlas' first, got '${history[0].keyword}'`);
+                }
+                clearSearchHistory();
+            });
+        });
+
+        assert("Search: generateBodySnippet sentence-boundary extraction", () => {
+            return import('./js/search/suggestions.js?v=16.0').then(({ generateBodySnippet }) => {
+                const body = "Nasehat Untuk Orang Marah\nRasulullah menyebut Nabi Ibrahim sebagai ayah para nabi. Beliau meneladani keikhlasannya.";
+                
+                // Match "Ibrahim" -> should return the full second sentence since it starts after \n and ends at .
+                const snippet1 = generateBodySnippet(body, "Ibrahim");
+                const expected1 = "Rasulullah menyebut Nabi <mark>Ibrahim</mark> sebagai ayah para nabi.";
+                if (snippet1 !== expected1) {
+                    throw new Error(`Expected snippet to be '${expected1}', got '${snippet1}'`);
+                }
+                
+                // Match "keikhlasannya" -> should return third sentence without prefix because it starts after "."
+                const snippet2 = generateBodySnippet(body, "keikhlasannya");
+                const expected2 = "Beliau meneladani <mark>keikhlasannya</mark>.";
+                if (snippet2 !== expected2) {
+                    throw new Error(`Expected snippet to be '${expected2}', got '${snippet2}'`);
+                }
+                
+                // Match "marah" -> should return first sentence since it is delimited by \n
+                const snippet3 = generateBodySnippet(body, "marah");
+                const expected3 = "Nasehat Untuk Orang <mark>Marah</mark>";
+                if (snippet3 !== expected3) {
+                    throw new Error(`Expected snippet to be '${expected3}', got '${snippet3}'`);
+                }
+                
+                // Match very long sentence without punctuation -> should fallback to character window and have correct ellipsis
+                const longBody = "Ini adalah awal kalimat yang sangat panjang sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali sekali dan kata kunci ada di sini.";
+                const snippet4 = generateBodySnippet(longBody, "kunci");
+                if (!snippet4.startsWith('...')) {
+                    throw new Error(`Expected snippet to start with '...', got '${snippet4}'`);
+                }
+                if (snippet4.endsWith('...')) {
+                    throw new Error(`Expected snippet to end naturally without '...', got '${snippet4}'`);
+                }
+                
+                // Match long sentence with punctuation that exceeds 180 characters -> should truncate and end with ...
+                const longBody2 = "Nasehat untuk orang marah. Ini adalah awal dari sebuah penjelasan yang luar biasa panjang dan detail sekali tentang bagaimana meredam kemarahan dalam kehidupan sehari-hari agar mendapatkan ketenangan jiwa yang hakiki dan ridha Allah SWT.";
+                const snippet5 = generateBodySnippet(longBody2, "penjelasan");
+                if (!snippet5.startsWith("Ini adalah")) {
+                    throw new Error(`Expected snippet to start with 'Ini adalah', got '${snippet5}'`);
+                }
+                if (!snippet5.endsWith('...')) {
+                    throw new Error(`Expected snippet to end with '...', got '${snippet5}'`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

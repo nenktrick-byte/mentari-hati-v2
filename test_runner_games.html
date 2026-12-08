@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Unit Test Runner — Mentari Hati Games</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 40px;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #34d399;
+            margin-bottom: 8px;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 32px;
+            font-size: 1rem;
+        }
+        .summary-box {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .summary-stats {
+            display: flex;
+            gap: 20px;
+        }
+        .stat {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .stat-passed { color: #34d399; }
+        .stat-failed { color: #f87171; }
+        .badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+        .badge-success { background: rgba(52, 211, 153, 0.1); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
+        .badge-danger { background: rgba(248, 113, 113, 0.1); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); }
+        
+        .suite-section {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+        }
+        .suite-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #60a5fa;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 8px;
+        }
+        .test-case {
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+        }
+        .test-case.pass { border-left: 4px solid #34d399; }
+        .test-case.fail { border-left: 4px solid #f87171; }
+        .test-name {
+            color: #e2e8f0;
+        }
+        .test-status {
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .test-status.pass { color: #34d399; }
+        .test-status.fail { color: #f87171; }
+        .test-error {
+            background: #ef44441a;
+            color: #f87171;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Mentari Hati Games Unit Tests</h1>
+        <div class="subtitle">Verifikasi arsitektur baru: model, engine, formatter, validator, dan services.</div>
+
+        <div id="summaryArea">
+            <div class="summary-box">
+                <div>Memulai pengujian...</div>
+            </div>
+        </div>
+
+        <div id="suitesArea"></div>
+    </div>
+
+    <script type="module">
+        import { runAll } from './js/games/tests/game_tests.js?v=16.0';
+
+        // Override console.log dan console.error untuk menampilkan hasil di UI
+        const suitesArea = document.getElementById('suitesArea');
+        const summaryArea = document.getElementById('summaryArea');
+        
+        let currentSuiteEl = null;
+
+        const originalLog = console.log;
+        const originalError = console.error;
+
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const text = args[0];
+            if (typeof text === 'string') {
+                if (text.startsWith('%c[') && text.includes(']')) {
+                    // Mulai suite baru
+                    const suiteName = text.replace(/%c|\[|\]/g, '').replace('color: #60a5fa; font-weight: bold', '').trim();
+                    currentSuiteEl = document.createElement('div');
+                    currentSuiteEl.className = 'suite-section';
+                    currentSuiteEl.innerHTML = `<div class="suite-title">📂 ${suiteName}</div>`;
+                    suitesArea.appendChild(currentSuiteEl);
+                } else if (text.startsWith('%c  ✓')) {
+                    // Test case PASS
+                    const name = text.replace('%c  ✓ ', '').trim();
+                    const testEl = document.createElement('div');
+                    testEl.className = 'test-case pass';
+                    testEl.innerHTML = `<span class="test-name">${name}</span><span class="test-status pass">PASS</span>`;
+                    if (currentSuiteEl) currentSuiteEl.appendChild(testEl);
+                }
+            }
+        };
+
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            const text = args[0];
+            if (typeof text === 'string') {
+                if (text.startsWith('  ✗')) {
+                    // Test case FAIL
+                    const name = text.replace('  ✗ ', '').trim();
+                    const testEl = document.createElement('div');
+                    testEl.className = 'test-case fail';
+                    testEl.innerHTML = `<span class="test-name">${name}</span><span class="test-status fail">FAIL</span>`;
+                    if (currentSuiteEl) currentSuiteEl.appendChild(testEl);
+                } else if (text.startsWith('    expected:')) {
+                    // Info error tambahan
+                    const lastCase = currentSuiteEl ? currentSuiteEl.lastElementChild : null;
+                    if (lastCase && lastCase.classList.contains('fail')) {
+                        const errEl = document.createElement('div');
+                        errEl.className = 'test-error';
+                        errEl.textContent = args.join('\n');
+                        lastCase.appendChild(errEl);
+                    }
+                }
+            }
+        };
+
+        // Jalankan test
+        try {
+            const { totalPassed, totalFailed } = await runAll();
+            
+            const isSuccess = totalFailed === 0;
+            summaryArea.innerHTML = `
+                <div class="summary-box" id="summary" data-failed="${totalFailed}">
+                    <div>
+                        <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 4px;">
+                            ${isSuccess ? '🎉 Semua Test Berhasil!' : '⚠️ Beberapa Test Gagal'}
+                        </div>
+                        <div class="summary-stats">
+                            <span class="stat stat-passed">Passed: ${totalPassed}</span>
+                            <span class="stat stat-failed">Failed: ${totalFailed}</span>
+                        </div>
+                    </div>
+                    <span class="badge ${isSuccess ? 'badge-success' : 'badge-danger'}">
+                        ${isSuccess ? 'SUCCESS' : 'FAILURE'}
+                    </span>
+                </div>
+            `;
+        } catch (err) {
+            summaryArea.innerHTML = `
+                <div class="summary-box" id="summary" data-failed="1">
+                    <div>
+                        <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; color: #f87171;">
+                            💥 Error Saat Menjalankan Test Suite
+                        </div>
+                        <pre style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 6px; margin-top: 10px;">${err.stack || err.message}</pre>
+                    </div>
+                    <span class="badge badge-danger">CRASH</span>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

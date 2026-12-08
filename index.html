@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentari Hati — Koleksi Materi YM Ustaz</title>
+  <meta name="description" content="Aplikasi pembelajaran tenang untuk menemukan satu pelajaran, memahaminya, dan mempraktikkannya dalam kehidupan sehari-hari.">
+  <meta property="og:title" content="Mentari Hati — Koleksi Materi YM Ustaz">
+  <meta property="og:description" content="Aplikasi pembelajaran tenang untuk menemukan satu pelajaran, memahaminya, dan mempraktikkannya dalam kehidupan sehari-hari.">
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="stylesheet" href="css/main.css?v=16.0">
+  <style>
+    /* index specific styles */
+    .fatwa-grid { display: flex; flex-direction: column; gap: 14px; }
+    .fatwa-card {
+      display: flex; gap: 16px; padding: 20px;
+      cursor: pointer; align-items: flex-start;
+    }
+    .fatwa-number {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--emerald-700), var(--emerald-600));
+      color: var(--emerald-50);
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 14px; font-weight: 800; font-size: 1.1rem;
+      flex-shrink: 0; box-shadow: var(--shadow-sm);
+    }
+    .fatwa-main { flex: 1; min-width: 0; }
+    .fatwa-meta { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .fatwa-preview {
+      color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    /* Suggestion box */
+    .search-suggestions-box {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 200;
+      background: var(--bg-card); border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg); box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      backdrop-filter: blur(20px); overflow: hidden;
+      max-height: 400px; overflow-y: auto;
+    }
+    .sugg-header {
+      font-size: 0.68rem; font-weight: 800; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 1px;
+      padding: 10px 16px 4px; border-top: 1px solid var(--border-subtle);
+    }
+    .sugg-header:first-child { border-top: none; }
+    .sugg-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+      cursor: pointer; transition: background 0.12s; font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+    .sugg-item:hover, .sugg-item.active {
+      background: rgba(16,185,129,0.1);
+    }
+    .sugg-item mark {
+      background: transparent; color: var(--emerald-400); font-weight: 700;
+    }
+    .sugg-item .sugg-icon { font-size: 0.85rem; flex-shrink: 0; }
+    .sugg-item .sugg-badge {
+      margin-left: auto; font-size: 0.7rem; color: var(--text-muted);
+      background: var(--bg-hover); padding: 2px 7px; border-radius: 10px;
+    }
+    .search-input-wrapper { position: relative; }
+    /* Keyboard shortcut hint */
+    .search-kbd {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.68rem; color: var(--text-muted); margin-left: auto;
+    }
+    .kbd { background: var(--bg-hover); border: 1px solid var(--border-subtle);
+      border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 0.7rem;
+    }
+
+    .last-update-info { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 20px; }
+    
+    @media (max-width: 600px) {
+      .fatwa-card { flex-direction: column; gap: 12px; }
+      .fatwa-number { width: 40px; height: 40px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="bgMount"></div>
+  <div id="navbarMount"></div>
+  
+  <div class="page-content">
+    <div class="container">
+
+
+      <div id="bannerMount"></div>
+
+      <div id="resumeReadingMount"></div>
+
+      <div id="focusModeBanner" style="display: none; flex-direction: column; gap: 16px; background: rgba(16,185,129,0.08); border: 1px solid var(--emerald-600); padding: 18px 24px; border-radius: var(--radius-lg); margin-bottom: 24px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+          <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 800; letter-spacing: 1px; margin-bottom: 6px;">Fokus Belajar</div>
+            <div id="focusModeTitle" style="font-size: 1.4rem; font-weight: 800; color: var(--emerald-400);">🧠 Topik</div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+              <button id="changeTopicBtn" class="btn btn-secondary" style="font-size: 0.85rem; padding: 8px 16px;">Ganti Topik</button>
+              <button id="exitTopicBtn" class="btn btn-secondary" style="font-size: 0.85rem; padding: 8px 16px; border-color: transparent; background: transparent; color: var(--text-muted);">× Keluar</button>
+          </div>
+        </div>
+        <div id="focusModeContinueContainer" style="display: none; border-top: 1px dashed var(--emerald-400); padding-top: 16px;">
+            <a id="focusModeContinueBtn" href="#" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; background: var(--emerald-600); border-color: var(--emerald-500); color: white; text-decoration: none;">▶️ Lanjutkan Belajar</a>
+        </div>
+      </div>
+
+      <div class="search-section">
+        <div class="search-container">
+          <div class="search-input-wrapper" style="flex: 1; position: relative;">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Cari materi, kata kunci, atau nomor fatwa... (Ctrl+K)" autocomplete="off">
+            <div id="searchSuggestions" class="search-suggestions-box" style="display:none;"></div>
+          </div>
+          <button id="searchBtn" class="btn btn-primary" type="button">Cari</button>
+          <button id="resetBtn" class="btn btn-secondary" type="button">Reset</button>
+          <button id="refreshBtn" class="btn btn-secondary" type="button" title="Muat ulang data" aria-label="Muat ulang data">🔄</button>
+        </div>
+        <div class="quick-filter-bar" id="quickFilterBar" role="group" aria-label="Filter cepat materi">
+          <button type="button" class="quick-filter-btn active" data-filter="all" aria-pressed="true">Semua</button>
+          <button type="button" class="quick-filter-btn" data-filter="unread" aria-pressed="false">Belum Dibaca</button>
+          <button type="button" class="quick-filter-btn" data-filter="audio" aria-pressed="false">🎧 Ada Audio</button>
+          <button type="button" class="quick-filter-btn" data-filter="nlm" aria-pressed="false">🧠 NotebookLM</button>
+        </div>
+      </div>
+      
+      <div class="last-update-info" id="lastUpdateInfo"></div>
+
+      <div class="results-info">
+        <div class="results-count">Menampilkan <strong id="countDisplay">0</strong> Pelajaran</div>
+      </div>
+
+      <div id="fatwaContainer" class="fatwa-grid">
+        <!-- skeleton loaded by js -->
+      </div>
+
+      <div class="pagination" id="pagination">
+        <!-- generated by js -->
+      </div>
+
+
+    </div>
+  </div>
+
+  <div id="scrollTopMount"></div>
+  <div id="footerMount"></div>
+
+  <script type="module">
+    import { initPage, createSkeletonCards } from './js/app.js?v=16.0';
+    import { loadFatwaData, searchFatwa, searchFatwaRanked, getSearchSuggestions, getAudioCount, createPreview, animateCounter, getLastFetchTime, timeAgo } from './js/data.js?v=16.0';
+    import { APP_CONFIG, db } from './js/firebase-config.js?v=16.0';
+    import { onAuthChange, getCurrentUser } from './js/auth.js?v=16.0';
+    import { getActiveWeeklyFocus, getPendingCommitments, CONCEPTS, BEHAVIOR_GAPS } from './js/learning-platform.js?v=16.0';
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getLastOpenedMaterial, getSearchHistory, saveSearchQuery, getReadMaterialIdsLocal } from './js/search/history.js?v=16.0';
+    import { highlightMatch, generateBodySnippet } from './js/search/suggestions.js?v=16.0';
+    import { estimateReadingMinutes, applyQuickFilter, extractLessonTitle, extractLessonExcerpt } from './js/reading-utils.js?v=16.0';
+
+    let currentPage = 1;
+    let currentData = [];
+    let rawFilteredData = [];
+    let activeTopic = null;
+    let activeQuickFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initPage('home');
+      renderResumeReading();
+      
+      onAuthChange(async (user) => {
+        try {
+          await renderBanners();
+        } catch(e) {
+          console.warn("Gagal merender banner:", e);
+        }
+      });
+      const container = document.getElementById('fatwaContainer');
+      container.innerHTML = createSkeletonCards(5);
+
+      const urlParams = new URLSearchParams(window.location.search);
+      activeTopic = urlParams.get('topic');
+
+      if (activeTopic) {
+        const resumeReadingMount = document.getElementById('resumeReadingMount');
+        if (resumeReadingMount) resumeReadingMount.style.display = 'none';
+
+        const focusBanner = document.getElementById('focusModeBanner');
+        if (focusBanner) {
+          document.getElementById('focusModeTitle').textContent = `🧠 ${activeTopic}`;
+          focusBanner.style.display = 'flex';
+        }
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+          searchInput.placeholder = 'Cari dalam "' + activeTopic + '"...';
+        }
+        
+        const resetBtnEl = document.getElementById('resetBtn');
+        if (resetBtnEl) resetBtnEl.style.display = 'none';
+        
+        const changeBtn = document.getElementById('changeTopicBtn');
+        if (changeBtn) {
+          changeBtn.addEventListener('click', () => {
+            const input = document.getElementById('searchInput');
+            input.focus();
+            input.value = ''; // Clear to see suggestions
+          });
+        }
+        
+        const exitBtn = document.getElementById('exitTopicBtn');
+        if (exitBtn) {
+          exitBtn.addEventListener('click', () => {
+            window.location.href = 'index.html';
+          });
+        }
+      }
+
+      try {
+        await loadFatwaData();
+
+        // Initialize with search
+        doSearchInitial();
+        updateStats();
+        renderPage();
+        updateLastFetchTime();
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state">
+          <div class="empty-icon">⚠️</div>
+          <h3>Data gagal diperbarui</h3>
+          <p>${err.message}</p>
+          <button class="btn btn-primary" onclick="window.location.reload()" style="margin-top: 16px;">Coba Lagi</button>
+        </div>`;
+      }
+
+      // ============================================================
+      // SEARCH ENGINE + SUGGESTIONS + KEYBOARD NAV
+      // ============================================================
+      const searchInput  = document.getElementById('searchInput');
+      const searchBtn    = document.getElementById('searchBtn');
+      const resetBtn     = document.getElementById('resetBtn');
+      const refreshBtn   = document.getElementById('refreshBtn');
+      const suggBox      = document.getElementById('searchSuggestions');
+
+      let activeIdx = -1;   // index pilihan saat navigasi keyboard
+      let suggItems = [];   // Daftar item .sugg-item yang bisa difokus
+
+      // --- Debounce ---
+      let suggTimeout = null;
+      function debouncedSuggest() {
+        clearTimeout(suggTimeout);
+        suggTimeout = setTimeout(updateSuggestions, 180);
+      }
+
+      // --- Tampilkan suggestions ---
+      function updateSuggestions() {
+        const q = searchInput.value;
+        if (q.trim().length < 2) {
+          showHistorySuggestions();
+          return;
+        }
+        const sugg = getSearchSuggestions(q);
+        const tokens = q.toLowerCase().split(/\s+/).filter(t => t.length > 1);
+        let html = '';
+
+        if (sugg.categories.length > 0) {
+          html += `<div class="sugg-header">Topik</div>`;
+          sugg.categories.forEach((cat, i) => {
+            html += `<div class="sugg-item" data-type="category" data-value="${cat.label}" tabindex="-1">
+              <span class="sugg-icon">🧠</span>
+              <span>${highlightMatch(cat.label, tokens)}</span>
+            </div>`;
+          });
+        }
+        if (sugg.behaviors.length > 0) {
+          html += `<div class="sugg-header">Perilaku</div>`;
+          sugg.behaviors.forEach(gap => {
+            html += `<div class="sugg-item" data-type="behavior" data-value="${gap.label}" tabindex="-1">
+              <span class="sugg-icon">&#x1F7E9;</span>
+              <span>${highlightMatch(gap.label, tokens)}</span>
+            </div>`;
+          });
+        }
+        if (sugg.materials.length > 0) {
+          html += `<div class="sugg-header">Materi</div>`;
+          sugg.materials.forEach(mat => {
+            const icons = (mat.hasAudio ? '🎧 ' : '') + (mat.notebookReady ? '🧠 ' : '');
+            html += `<div class="sugg-item" data-type="material" data-id="${mat.id}" tabindex="-1">
+              <span class="sugg-icon">📄</span>
+              <span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${highlightMatch(mat.title, tokens)}</span>
+              ${icons ? `<span style="font-size:0.75rem;color:var(--text-muted);flex-shrink:0;">${icons.trim()}</span>` : ''}
+            </div>`;
+          });
+        }
+
+        if (!html) {
+          closeSuggestions();
+          return;
+        }
+        suggBox.innerHTML = html;
+        openSuggestions();
+      }
+
+      // --- History suggestions saat input kosong ---
+      function showHistorySuggestions() {
+        const history = getSearchHistory(5);
+        const recents = getLastOpenedMaterial() ? [getLastOpenedMaterial()] : [];
+        if (history.length === 0 && recents.length === 0) { closeSuggestions(); return; }
+        let html = '';
+        if (recents.length > 0) {
+          const m = recents[0];
+          html += `<div class="sugg-header">Terakhir Dibuka</div>
+            <div class="sugg-item" data-type="material" data-id="${m.id}">
+              <span class="sugg-icon">📖</span>
+              <span>#${m.id} — ${m.title}</span>
+            </div>`;
+        }
+        if (history.length > 0) {
+          html += `<div class="sugg-header">Terakhir Dicari</div>`;
+          history.forEach(h => {
+            html += `<div class="sugg-item" data-type="history" data-value="${h.keyword}">
+              <span class="sugg-icon">🕐</span><span>${h.keyword}</span>
+            </div>`;
+          });
+        }
+        suggBox.innerHTML = html;
+        openSuggestions();
+      }
+
+      function openSuggestions() {
+        suggBox.style.display = 'block';
+        rebuildSuggItems();
+        activeIdx = -1;
+      }
+
+      function closeSuggestions() {
+        suggBox.style.display = 'none';
+        activeIdx = -1;
+        suggItems = [];
+      }
+
+      function rebuildSuggItems() {
+        suggItems = Array.from(suggBox.querySelectorAll('.sugg-item'));
+        suggItems.forEach((el, i) => {
+          el.addEventListener('mouseenter', () => setActive(i));
+          el.addEventListener('click', () => activateSuggItem(el));
+        });
+      }
+
+      function setActive(idx) {
+        suggItems.forEach(el => el.classList.remove('active'));
+        activeIdx = idx;
+        if (idx >= 0 && idx < suggItems.length) {
+          suggItems[idx].classList.add('active');
+          suggItems[idx].scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function activateSuggItem(el) {
+        const type = el.dataset.type;
+        if (type === 'material') {
+          let mUrl = `materi.html?id=${el.dataset.id}`;
+          if (typeof activeTopic !== 'undefined' && activeTopic) mUrl += `&topic=${encodeURIComponent(activeTopic)}`;
+          window.location.href = mUrl;
+        } else if (type === 'category') {
+          window.location.href = `index.html?topic=${encodeURIComponent(el.dataset.value)}`;
+        } else if (type === 'behavior' || type === 'history') {
+          searchInput.value = el.dataset.value;
+          closeSuggestions();
+          doSearch();
+        }
+      }
+
+      // --- Keyboard navigation ---
+      searchInput.addEventListener('keydown', (e) => {
+        if (suggBox.style.display !== 'none' && suggItems.length > 0) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setActive(Math.min(activeIdx + 1, suggItems.length - 1));
+            return;
+          }
+          if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setActive(Math.max(activeIdx - 1, -1));
+            return;
+          }
+          if (e.key === 'Enter' && activeIdx >= 0) {
+            e.preventDefault();
+            activateSuggItem(suggItems[activeIdx]);
+            return;
+          }
+        }
+        if (e.key === 'Escape') {
+          closeSuggestions();
+          return;
+        }
+        if (e.key === 'Enter') {
+          closeSuggestions();
+          doSearch();
+        }
+      });
+
+      searchInput.addEventListener('input', debouncedSuggest);
+      searchInput.addEventListener('focus', () => {
+        if (searchInput.value.trim().length < 2) showHistorySuggestions();
+        else updateSuggestions();
+      });
+
+      // Tutup suggestion saat klik di luar
+      document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !suggBox.contains(e.target)) {
+          closeSuggestions();
+        }
+      });
+
+      // --- Ctrl+K dan / untuk fokus search ---
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+        if (e.key === '/' && document.activeElement !== searchInput && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+      });
+
+      const doSearch = () => {
+        const q = searchInput.value.trim();
+        if (q) saveSearchQuery(q);
+        
+        let results = searchFatwaRanked(q);
+        
+        // Strict topic filtering for Focus Mode
+        if (activeTopic) {
+           const topicLower = activeTopic.toLowerCase();
+           results = results.filter(res => {
+              const c = res.item.category || '';
+              const cTitle = (CONCEPTS[c] ? CONCEPTS[c].title : c).toLowerCase();
+              const c2 = res.item.secondaryCategories || [];
+              const c2Titles = c2.map(x => (CONCEPTS[x] ? CONCEPTS[x].title : x).toLowerCase());
+              return c.toLowerCase().includes(topicLower) || 
+                     cTitle.includes(topicLower) ||
+                     c2.some(x => x && x.toLowerCase().includes(topicLower)) ||
+                     c2Titles.some(x => x && x.includes(topicLower));
+           });
+        }
+        
+        rawFilteredData = results;
+        currentData = applyQuickFilter(rawFilteredData, activeQuickFilter, getReadMaterialIdsLocal());
+        currentPage = 1;
+        updateFocusBannerContinueButton();
+        renderPage();
+        closeSuggestions();
+      };
+      
+      function doSearchInitial() {
+        let results = searchFatwaRanked('');
+        if (activeTopic) {
+           const topicLower = activeTopic.toLowerCase();
+           results = results.filter(res => {
+              const c = res.item.category || '';
+              const cTitle = (CONCEPTS[c] ? CONCEPTS[c].title : c).toLowerCase();
+              const c2 = res.item.secondaryCategories || [];
+              const c2Titles = c2.map(x => (CONCEPTS[x] ? CONCEPTS[x].title : x).toLowerCase());
+              return c.toLowerCase().includes(topicLower) || 
+                     cTitle.includes(topicLower) ||
+                     c2.some(x => x && x.toLowerCase().includes(topicLower)) ||
+                     c2Titles.some(x => x && x.includes(topicLower));
+           });
+        }
+        rawFilteredData = results;
+        currentData = applyQuickFilter(rawFilteredData, activeQuickFilter, getReadMaterialIdsLocal());
+        updateFocusBannerContinueButton();
+      };
+
+      const quickFilterBar = document.getElementById('quickFilterBar');
+      if (quickFilterBar) {
+        quickFilterBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('.quick-filter-btn');
+          if (!btn) return;
+          activeQuickFilter = btn.dataset.filter || 'all';
+          quickFilterBar.querySelectorAll('.quick-filter-btn').forEach((b) => {
+            const isActive = b === btn;
+            b.classList.toggle('active', isActive);
+            b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          });
+          currentData = applyQuickFilter(rawFilteredData, activeQuickFilter, getReadMaterialIdsLocal());
+          currentPage = 1;
+          renderPage();
+        });
+      }
+
+      function updateFocusBannerContinueButton() {
+         if (!activeTopic) return;
+         const container = document.getElementById('focusModeContinueContainer');
+         const btn = document.getElementById('focusModeContinueBtn');
+         if (!container || !btn || currentData.length === 0) return;
+         
+         const readIds = getReadMaterialIdsLocal();
+         
+         // Find first unread material
+         let nextMaterial = currentData.find(x => !readIds.includes(String(x.item.id)));
+         
+         if (!nextMaterial) {
+             nextMaterial = currentData[0]; // All read, loop back to the first
+         }
+         
+         if (nextMaterial) {
+             btn.href = `materi.html?id=${nextMaterial.item.id}`;
+             container.style.display = 'block';
+         } else {
+             container.style.display = 'none';
+         }
+      }
+
+      searchBtn.addEventListener('click', doSearch);
+      
+      resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        activeQuickFilter = 'all';
+        if (quickFilterBar) {
+          quickFilterBar.querySelectorAll('.quick-filter-btn').forEach((b) => {
+            const isAll = b.dataset.filter === 'all';
+            b.classList.toggle('active', isAll);
+            b.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+          });
+        }
+        doSearchInitial();
+        currentPage = 1;
+        renderPage();
+        closeSuggestions();
+      });
+
+      refreshBtn.addEventListener('click', async () => {
+        refreshBtn.disabled = true;
+        container.innerHTML = createSkeletonCards(3);
+        try {
+          await loadFatwaData(true);
+          doSearchInitial();
+          updateStats();
+          currentPage = 1;
+          renderPage();
+          updateLastFetchTime();
+        } catch(e) {
+          console.error(e);
+        }
+        refreshBtn.disabled = false;
+      });
+    });
+
+    function updateStats() {
+      // Statistik dinonaktifkan
+    }
+
+    function updateLastFetchTime() {
+      const time = getLastFetchTime();
+      if(time) {
+        document.getElementById('lastUpdateInfo').textContent = 'Data terakhir diperbarui: ' + timeAgo(new Date(time));
+      }
+    }
+
+    window.__quickSearch = (query) => {
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.value = query;
+        searchInput.focus();
+        // Trigger search directly using the local doSearch helper
+        const searchBtn = document.getElementById('searchBtn');
+        if (searchBtn) searchBtn.click();
+      }
+    };
+
+    function renderPage() {
+      const container = document.getElementById('fatwaContainer');
+      const countDisplay = document.getElementById('countDisplay');
+      const pagination = document.getElementById('pagination');
+      
+      countDisplay.textContent = currentData.length;
+
+      if (currentData.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding: 40px 20px; text-align: center; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-card);">
+            <div class="empty-icon" style="font-size: 3rem; margin-bottom: 16px;">🔍</div>
+            <h3 style="margin-bottom: 8px; color: var(--text-primary);">Materi Tidak Ditemukan</h3>
+            <p style="color: var(--text-muted); margin-bottom: 24px;">Coba kata kunci lain atau pelajari topik populer berikut:</p>
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+              <button class="btn btn-secondary" style="font-size: 0.85rem; padding: 8px 16px; border-radius: var(--radius-md);" onclick="window.__quickSearch('Sabar')">🟦 Sabar</button>
+              <button class="btn btn-secondary" style="font-size: 0.85rem; padding: 8px 16px; border-radius: var(--radius-md);" onclick="window.__quickSearch('Ikhlas')">🟦 Ikhlas</button>
+              <button class="btn btn-secondary" style="font-size: 0.85rem; padding: 8px 16px; border-radius: var(--radius-md);" onclick="window.__quickSearch('Syukur')">🟦 Syukur</button>
+              <button class="btn btn-secondary" style="font-size: 0.85rem; padding: 8px 16px; border-radius: var(--radius-md);" onclick="window.__quickSearch('Ridha')">🟦 Ridha</button>
+            </div>
+          </div>
+        `;
+        pagination.innerHTML = '';
+        return;
+      }
+
+      const totalPages = Math.ceil(currentData.length / APP_CONFIG.ITEMS_PER_PAGE);
+      const start = (currentPage - 1) * APP_CONFIG.ITEMS_PER_PAGE;
+      const end = start + APP_CONFIG.ITEMS_PER_PAGE;
+      const pageData = currentData.slice(start, end);
+
+      const readIdSet = new Set(getReadMaterialIdsLocal().map((id) => String(id)));
+
+      let html = '';
+      pageData.forEach((result, index) => {
+        const item = result.item;
+        const matchedField = result.matchedField;
+        
+        // Extract clean title & calm body preview
+        const titleText = extractLessonTitle(item.fatwa, item.id);
+        const excerptText = extractLessonExcerpt(item.fatwa, 155);
+        const readMins = estimateReadingMinutes(item.fatwa);
+        const isRead = readIdSet.has(String(item.id));
+        
+        // Media availability checks
+        const hasAudio = !!(item.audioUrl || item.nlmAudio);
+        const hasVideo = !!(item.videoUrl || item.nlmVideo);
+        const hasNlm = !!(item.nlmText || item.nlmAudio || item.nlmVideo);
+        const hasShorts = !!(item.videoShorts); // future proofing
+        
+        let reasonBadgeHtml = '';
+        if (matchedField) {
+          let label = '';
+          let icon = '';
+          if (matchedField === 'behaviorGap') {
+            label = 'Perilaku';
+            icon = '🎯';
+          } else if (matchedField === 'category' || matchedField === 'category2') {
+            label = 'Kategori';
+            icon = '🧭';
+          } else if (matchedField === 'fatwa') {
+            label = 'Isi artikel';
+            icon = '📖';
+          }
+          if (label) {
+            reasonBadgeHtml = `<span class="badge badge-muted" style="border: 1px dashed var(--border-gold); color: var(--text-gold); font-size: 0.72rem; padding: 2px 6px; display: inline-flex; align-items: center; gap: 4px;">${icon} ${label}</span>`;
+          }
+        }
+
+        let snippetHtml = '';
+        if (matchedField === 'fatwa') {
+          const query = searchInput.value;
+          const snippetText = generateBodySnippet(item.fatwa, query);
+          if (snippetText) {
+            snippetHtml = `
+              <div class="fatwa-snippet" style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-top: 10px; padding: 10px 14px; background: rgba(0,0,0,0.15); border-left: 3px solid var(--border-gold); border-radius: 4px; font-style: italic;">
+                &ldquo;${snippetText}&rdquo;
+              </div>
+            `;
+          }
+        } else if (matchedField === 'behaviorGap' && item.behaviorGap) {
+          const query = searchInput.value;
+          const highlightedGap = highlightMatch(item.behaviorGap, query.split(/\s+/));
+          snippetHtml = `
+            <div class="fatwa-snippet" style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-top: 10px; padding: 10px 14px; background: rgba(0,0,0,0.15); border-left: 3px solid var(--border-gold); border-radius: 4px;">
+              🎯 Perilaku: <strong>${highlightedGap}</strong>
+            </div>
+          `;
+        } else if (excerptText) {
+          snippetHtml = `<div class="fatwa-preview" style="margin-top: 6px;">${excerptText}</div>`;
+        }
+        let cardUrl = `materi.html?id=${item.id}`;
+        if (activeTopic) cardUrl += `&topic=${encodeURIComponent(activeTopic)}`;
+        
+        html += `
+          <a href="${cardUrl}" class="card fatwa-card${isRead ? ' is-read' : ''}" style="animation: cardFadeIn ${0.08 + (index*0.03)}s ease forwards; opacity: 0; text-decoration: none;">
+            <div class="fatwa-number">${item.id}</div>
+            <div class="fatwa-main">
+              <div class="fatwa-meta">
+                ${item.formattedDate ? `<span class="badge badge-muted">📅 ${item.formattedDate}</span>` : ''}
+                ${readMins > 0 ? `<span class="badge badge-muted">⏱ ~${readMins} mnt</span>` : ''}
+                ${isRead ? `<span class="badge badge-read">✓ Dibaca</span>` : ''}
+                ${reasonBadgeHtml}
+                ${hasAudio ? `<span class="badge badge-emerald">🎧 Audio</span>` : ''}
+                ${hasVideo ? `<span class="badge badge-red">🎬 Video</span>` : ''}
+                ${hasNlm ? `<span class="badge badge-purple">🧠 NLM</span>` : ''}
+                ${hasShorts ? `<span class="badge badge-blue">📱 Shorts</span>` : ''}
+              </div>
+              <div class="fatwa-title" style="font-weight: 700; font-size: 1.05rem; color: var(--text-primary); margin-top: 4px;">${titleText}</div>
+              ${snippetHtml}
+            </div>
+          </a>
+        `;
+      });
+      container.innerHTML = html;
+
+      // Pagination UI
+      let pagHtml = '';
+      pagHtml += `<button class="pagination-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="window.__gotoPage(${currentPage - 1})">← Sebelumnya</button>`;
+      pagHtml += `<div class="pagination-info">Halaman ${currentPage} dari ${totalPages}</div>`;
+      pagHtml += `<button class="pagination-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="window.__gotoPage(${currentPage + 1})">Selanjutnya →</button>`;
+      pagination.innerHTML = pagHtml;
+
+      // AI Level 2 Prompt
+      const queryValue = searchInput.value.trim();
+      const isLoggedInForAI = localStorage.getItem('userLoggedIn') === 'true';
+      if (queryValue) {
+          const aiAction = isLoggedInForAI 
+            ? `href="ai.html?q=${encodeURIComponent(queryValue)}"`
+            : `href="javascript:void(0)" onclick="if(window.triggerLoginModal) window.triggerLoginModal(); else window.__doLogin();"`;
+          const aiBtnText = isLoggedInForAI ? '✨ Tanya Asisten Belajar' : '🔒 Login untuk Tanya Asisten';
+          
+          const aiPromptHtml = `
+            <div style="grid-column: 1 / -1; margin-top: 24px; padding: 24px; background: rgba(16,185,129,0.05); border: 1px dashed var(--emerald-500); border-radius: var(--radius-lg); text-align: center;">
+              <p style="color: var(--text-primary); font-size: 1.05rem; font-weight: 600; margin-bottom: 16px;">🤖 Belum menemukan yang Anda cari?</p>
+              <a ${aiAction} class="btn btn-primary" style="background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700)); border: none; font-weight: 700; color: white; display: inline-flex; align-items: center; gap: 8px;">${aiBtnText}</a>
+            </div>
+          `;
+          container.insertAdjacentHTML('beforeend', aiPromptHtml);
+      }
+
+      // Ensure view is scrolled to top of results if paginating
+      if(currentPage > 1) {
+        document.querySelector('.search-section').scrollIntoView({behavior: 'smooth'});
+      }
+    }
+
+    window.__gotoPage = (page) => {
+      currentPage = page;
+      renderPage();
+    };
+
+    function renderResumeReading() {
+      const mount = document.getElementById('resumeReadingMount');
+      if (!mount) return;
+      try {
+        const item = getLastOpenedMaterial();
+        if (item && item.id && item.title && !item.completed) {
+          mount.innerHTML = `
+            <div class="card resume-card" style="margin-bottom: 24px; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, rgba(212, 168, 83, 0.1), rgba(16, 185, 129, 0.05)); border: 1px solid var(--border-gold); border-radius: var(--radius-lg);">
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 0.75rem; color: var(--text-gold); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">📖 LANJUTKAN MEMBACA</div>
+                <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                  #${item.id} — ${item.title}
+                </div>
+              </div>
+              <a href="materi.html?id=${item.id}" class="btn btn-primary" style="padding: 8px 16px; font-weight: 700; border-radius: var(--radius-md); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700)); border: none; color: white;">
+                ▶ Buka lagi
+              </a>
+            </div>
+          `;
+          return;
+        }
+      } catch (e) {
+        console.warn('Gagal menampilkan banner riwayat membaca:', e);
+      }
+      mount.innerHTML = '';
+    }
+
+    async function renderBanners() {
+      const bannerMount = document.getElementById('bannerMount');
+      if (!bannerMount) return;
+      
+      let html = '';
+      
+      // 1. Check CFM Config
+      try {
+        const cfmSnap = await getDoc(doc(db, 'config', 'cfm_prep'));
+        if (cfmSnap.exists()) {
+          const cfmData = cfmSnap.data();
+          if (cfmData.isActive && cfmData.activeMateriId) {
+            const conceptMeta = CONCEPTS[cfmData.conceptId] || { title: cfmData.conceptId || 'Umum' };
+            const conceptTitle = conceptMeta.title;
+            const behaviorGapText = cfmData.behaviorGap || '—';
+
+            html += `
+              <div class="weekly-focus-banner" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(212, 168, 83, 0.15)); border-color: rgba(239, 68, 68, 0.45); margin-bottom: 24px; box-shadow: 0 0 20px rgba(239,68,68,0.15); display: flex; flex-direction: column; gap: 16px; padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; width: 100%;">
+                  <div class="weekly-focus-info" style="flex: 1; min-width: 280px;">
+                    <div class="weekly-focus-theme-label" style="color: #f87171; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">📢 PERSIAPAN CFM BERSAMA (COFFEE MORNING)</div>
+                    <div class="weekly-focus-title" style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary); margin-bottom: 8px;">Sesi CFM Aktif Sekarang!</div>
+                    <p class="weekly-focus-desc" style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; margin: 0;">BKMZ sedang mengaktifkan sesi persiapan diskusi Coffee Morning (CFM) bersama.</p>
+                  </div>
+                  <button class="weekly-focus-action-btn" style="background: linear-gradient(135deg, #ef4444, #f43f5e); color: white; box-shadow: 0 4px 14px rgba(239,68,68,0.3); padding: 12px 24px; font-weight: 700; border-radius: var(--radius-md); border: none; cursor: pointer; transition: 0.2s;" onclick="window.location.href='materi.html?id=${cfmData.activeMateriId}'">Ikuti CFM →</button>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; width: 100%; box-sizing: border-box;">
+                  <div>
+                    <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.5px;">Konsep Inti yang Digali</div>
+                    <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-gold);">${conceptTitle}</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.5px;">Target Perbaikan Perilaku</div>
+                    <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${behaviorGapText}</div>
+                  </div>
+                  ${cfmData.whyImportant ? `
+                  <div style="grid-column: 1 / -1; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+                    <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.5px;">Mengapa Tema Ini Penting?</div>
+                    <div style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.5;">${cfmData.whyImportant}</div>
+                  </div>
+                  ` : ''}
+                  ${cfmData.thinkingObjective ? `
+                  <div style="grid-column: 1 / -1; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+                    <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.5px;">Tujuan Berpikir CFM</div>
+                    <div style="font-size: 0.92rem; color: var(--text-primary); font-weight: 600; line-height: 1.5;">${cfmData.thinkingObjective}</div>
+                  </div>
+                  ` : ''}
+                  ${cfmData.questions ? `
+                  <div style="grid-column: 1 / -1; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+                    <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px;">Pertanyaan Pemantik Diskusi</div>
+                    <div style="font-size: 0.95rem; font-style: italic; line-height: 1.5; color: var(--text-primary); background: rgba(0,0,0,0.25); padding: 12px 16px; border-radius: var(--radius-sm); border-left: 3px solid var(--gold-500); margin: 0; box-sizing: border-box;">
+                      "${cfmData.questions}"
+                    </div>
+                  </div>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }
+        }
+      } catch(e) { console.warn("Failed loading CFM banner:", e); }
+
+      // 2. Check Pending Commitments
+      const user = getCurrentUser();
+      if (user) {
+        try {
+          const pending = await getPendingCommitments(user.email.toLowerCase());
+          if (pending.length > 0) {
+            const hasOverdue = pending.some(c => new Date() >= new Date(c.commitment.followUpAt));
+            if (hasOverdue) {
+              html += `
+                <div class="weekly-focus-banner" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(212, 168, 83, 0.15)); border-color: rgba(245, 158, 11, 0.45); margin-bottom: 24px; box-shadow: 0 0 20px rgba(245,158,11,0.15);">
+                  <div class="weekly-focus-info">
+                    <div class="weekly-focus-theme-label" style="color: #fbbf24;">🌱 EVALUASI KOMITMEN</div>
+                    <div class="weekly-focus-title">Komitmen Anda Perlu Dievaluasi</div>
+                    <p class="weekly-focus-desc">Sudah 7 hari sejak Anda membuat komitmen tindakan nyata. Mari catat perkembangan perilaku Anda.</p>
+                  </div>
+                  <button class="weekly-focus-action-btn" style="background: linear-gradient(135deg, var(--gold-500), var(--gold-400));" onclick="window.location.href='refleksi.html'">Evaluasi Sekarang →</button>
+                </div>
+              `;
+            }
+          }
+        } catch(e) { console.warn("Failed loading commitments banner:", e); }
+      }
+
+      // 3. Check Weekly Focus
+      try {
+        const focus = await getActiveWeeklyFocus();
+        if (focus) {
+          const matButtons = focus.selectedMaterials.map(id => {
+            return `<button class="btn btn-secondary" style="font-size:0.8rem; padding: 6px 12px; background:rgba(255,255,255,0.05);" onclick="window.location.href='materi.html?id=${id}'">📖 Materi #${id}</button>`;
+          }).join(' ');
+
+          html += `
+            <div class="weekly-focus-banner" style="margin-bottom: 24px;">
+              <div class="weekly-focus-info">
+                <div class="weekly-focus-theme-label">FOKUS MINGGU INI: ${focus.conceptTheme}</div>
+                <div class="weekly-focus-title">${focus.conceptTitle}</div>
+                <p class="weekly-focus-desc" style="margin-bottom: 12px;">Tema pembinaan pekan ini diarahkan untuk konsep ini. Pelajari materi-materi berikut ini:</p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  ${matButtons}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      } catch(e) { console.warn("Failed loading weekly focus banner:", e); }
+
+      bannerMount.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

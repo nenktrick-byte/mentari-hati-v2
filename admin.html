@@ -1,0 +1,3181 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📊 Dashboard Admin BKMZ — Mentari Hati</title>
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="stylesheet" href="css/main.css?v=16.0">
+  <style>
+    /* Styling dropdown option agar terlihat pada mode gelap */
+    select option {
+      background-color: #1a221a !important;
+      color: #f0f4f0 !important;
+    }
+    .admin-title-sec {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Layout styling */
+    .admin-tabs {
+      display: flex;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 30px;
+    }
+
+    .admin-tab-btn {
+      background: none;
+      border: none;
+      padding: 12px 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: var(--transition);
+    }
+
+    .admin-tab-btn.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--gold-400);
+    }
+
+    .admin-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 30px;
+    }
+
+    /* Table Styling */
+    .admin-table-wrap {
+      overflow-x: auto;
+      margin-top: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .admin-table th {
+      background: var(--bg-secondary);
+      padding: 12px 16px;
+      color: var(--text-gold);
+      font-weight: 700;
+      border-bottom: 2px solid var(--border-card);
+    }
+
+    .admin-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .admin-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Form fields */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .form-input:focus {
+      border-color: var(--emerald-400);
+      outline: none;
+      background: var(--bg-input-focus);
+    }
+
+    /* Recommendations styling */
+    .rec-box {
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.15), rgba(6, 95, 70, 0.25));
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+
+    /* Search box admin */
+    .admin-search-wrap {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    /* material titles lookup display */
+    .lookup-title {
+      font-size: 0.82rem;
+      color: var(--emerald-400);
+      font-weight: 600;
+      margin-top: 4px;
+      display: block;
+      min-height: 18px;
+    }
+
+    /* Switch component */
+    .switch-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-bg {
+      width: 50px;
+      height: 26px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      position: relative;
+      transition: var(--transition);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .switch-knob {
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: var(--transition);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .switch-container.active .switch-bg {
+      background: var(--emerald-500);
+      border-color: var(--emerald-400);
+    }
+
+    .switch-container.active .switch-knob {
+      left: 26px;
+    }
+
+    /* Pending badge on nav tab */
+    .pending-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ef4444;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      padding: 0 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+      animation: badgePop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      line-height: 1;
+    }
+    @keyframes badgePop {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+
+    /* Toast notification */
+    #adminToastContainer {
+      position: fixed;
+      bottom: 80px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .admin-toast {
+      background: var(--bg-card, #1e293b);
+      border: 1px solid var(--border-card, #334155);
+      border-left: 4px solid #f59e0b;
+      border-radius: 10px;
+      padding: 14px 18px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      font-size: 0.88rem;
+      color: var(--text-primary, #f8fafc);
+      min-width: 300px;
+      max-width: 380px;
+      pointer-events: all;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      animation: toastSlideIn 0.3s ease;
+      cursor: pointer;
+    }
+    .admin-toast:hover { opacity: 0.9; }
+    .admin-toast .toast-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .admin-toast .toast-title { font-weight: 700; margin-bottom: 2px; }
+    .admin-toast .toast-msg { font-size: 0.82rem; color: var(--text-muted, #94a3b8); }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @media (max-width: 768px) {
+      #clearCacheBtn {
+        position: static !important;
+        margin: 15px auto 0 !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="bgMount"></div>
+  <div id="navbarMount"></div>
+
+  <div class="page-content">
+    <div class="container">
+
+      <div class="hero" style="margin-bottom: 24px;">
+        <div class="hero-icon">📊</div>
+        <h1>Dashboard Admin BKMZ</h1>
+        <p>Monitor perubahan perilaku, progres belajar pengurus, dan kelola fokus pembinaan</p>
+        
+        <button id="clearCacheBtn" onclick="clearCacheAndReload()"
+          title="Hapus cache browser dan muat ulang data terbaru dari Firestore" style="
+          position: absolute; top: 20px; right: 20px;
+          background: rgba(212,168,83,0.15); border: 1px solid rgba(212,168,83,0.4);
+          color: var(--text-gold); border-radius: 8px; padding: 7px 14px;
+          font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+          display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+        " onmouseover="this.style.background='rgba(212,168,83,0.3)'"
+          onmouseout="this.style.background='rgba(212,168,83,0.15)'">
+          🔄 Refresh Data
+        </button>
+      </div>
+
+      <div
+        style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); margin-bottom: 30px;">
+        <div class="admin-tabs" style="border-bottom: none; margin-bottom: 0; flex-wrap: wrap;">
+          <button class="admin-tab-btn active" data-target="tab-ringkasan">📈 Ringkasan Perubahan</button>
+          <button class="admin-tab-btn" data-target="tab-pengurus">👥 Progres Pengurus</button>
+          <button class="admin-tab-btn" data-target="tab-weekly">📅 Fokus Minggu Ini</button>
+          <button class="admin-tab-btn" data-target="tab-cfm">📢 CFM Kontrol</button>
+          <button class="admin-tab-btn" id="tabBtnGamesAI" data-target="tab-games-ai">🎮 AI Game Generator<span id="pendingBadge" class="pending-badge" style="display:none;">0</span></button>
+          <button class="admin-tab-btn" id="tabBtnMasterData" data-target="tab-master-data">🗂 Master Data</button>
+          <button class="admin-tab-btn" id="tabBtnUsers" data-target="tab-users">👥 Kelola Pengguna</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: RINGKASAN PERUBAHAN (ANALYTICS) -->
+      <div id="tab-ringkasan" class="tab-content-admin active">
+        <!-- KPI GRID -->
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+          <div class="admin-card"
+            style="margin-bottom: 0; padding: 20px; display: flex; align-items: center; gap: 16px;">
+            <div style="font-size: 2.2rem;">📝</div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                Refleksi Dibuat</div>
+              <div style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary);" id="kpiTotalRefleksi">-
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card"
+            style="margin-bottom: 0; padding: 20px; display: flex; align-items: center; gap: 16px;">
+            <div style="font-size: 2.2rem; color: var(--emerald-400);">✅</div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                Sudah Follow-up</div>
+              <div style="font-size: 1.8rem; font-weight: 800; color: var(--emerald-400);" id="kpiSudahFollowUp">-</div>
+            </div>
+          </div>
+
+          <div class="admin-card"
+            style="margin-bottom: 0; padding: 20px; display: flex; align-items: center; gap: 16px;">
+            <div style="font-size: 2.2rem; color: var(--gold-400);">⏳</div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                Belum Follow-up</div>
+              <div style="font-size: 1.8rem; font-weight: 800; color: var(--gold-400);" id="kpiBelumFollowUp">-</div>
+            </div>
+          </div>
+
+          <div class="admin-card"
+            style="margin-bottom: 0; padding: 20px; display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(10, 26, 20, 0.4)); border-color: rgba(16, 185, 129, 0.3);">
+            <div style="font-size: 2.2rem; color: #34d399;">📊</div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                Follow-Up Rate</div>
+              <div style="font-size: 1.8rem; font-weight: 800; color: #34d399;" id="kpiFollowUpRate">-%</div>
+            </div>
+          </div>
+
+          <div class="admin-card"
+            style="margin-bottom: 0; padding: 20px; display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, rgba(52, 211, 153, 0.1), rgba(10, 26, 20, 0.4)); border-color: rgba(52, 211, 153, 0.3);">
+            <div style="font-size: 2.2rem; color: #6ee7b7;">🔥</div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                Success Rate</div>
+              <div style="font-size: 1.8rem; font-weight: 800; color: #6ee7b7;" id="kpiSuccessRate">-%</div>
+            </div>
+          </div>
+
+          <div class="admin-card"
+            style="margin-bottom: 0; padding: 20px; display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, rgba(212, 168, 83, 0.1), rgba(10, 26, 20, 0.4)); border-color: rgba(212, 168, 83, 0.3);">
+            <div style="font-size: 2.2rem; color: var(--text-gold);">🤝</div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                Estimasi Orang Terbantu</div>
+              <div style="font-size: 1.8rem; font-weight: 800; color: var(--text-gold);" id="kpiEstimatedPeopleHelped">-
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rec-box">
+          <h3
+            style="color: var(--text-gold); font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <span>💡</span> Rekomendasi Tema Pembinaan Berikutnya
+          </h3>
+          <p style="color: var(--text-primary); font-size: 0.95rem; line-height: 1.5; margin-bottom: 8px;">
+            Berdasarkan analisis performa tindakan nyata & behavior gap saat ini, tema pembinaan yang disarankan adalah:
+            <strong style="color: var(--text-gold); font-size: 1.1rem;" id="recThemeDisplay">Memuat...</strong>
+          </p>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; margin-bottom: 12px; font-style: italic;"
+            id="recReasonDisplay">
+            Memuat analisis alasan...
+          </p>
+          <p
+            style="color: var(--text-muted); font-size: 0.82rem; margin: 0; border-top: 1px solid rgba(212, 168, 83, 0.15); padding-top: 8px;">
+            *Prioritas rekomendasi otomatis dievaluasi dari hambatan tindakan nyata terbesar (tingkat kegagalan &ge;
+            30%), kemudian beralih ke Behavior Gap dengan total frekuensi keluhan terbanyak jika tidak ada sumbatan
+            kegagalan.
+          </p>
+        </div>
+
+        <div class="admin-title-sec"><span>🔍</span> Peta Behavior Gap Pengurus (Heatmap)</div>
+        <div class="heatmap-container" id="gapHeatmapContainer">
+          <div class="empty-ref">Memuat heatmap data...</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr; gap: 30px; margin-top: 40px;">
+          <div>
+            <div class="admin-title-sec"><span>✅</span> Top Perubahan Nyata (Poin Perkembangan Pengurus)</div>
+            <p class="text-muted" style="margin-top: -16px; margin-bottom: 16px; font-size: 0.85rem;">
+              Akumulasi poin keberhasilan perubahan perilaku pengurus (Level 1 = 1 Poin, Level 2 = 2 Poin, Level 3 = 3
+              Poin, Level 4 = 4 Poin).
+            </p>
+            <div class="heatmap-container" id="perubahanHeatmapContainer">
+              <div class="empty-ref">Memuat data perubahan...</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="admin-title-sec"><span>🚀</span> Top Kategori Komitmen (Ter-normalisasi)</div>
+            <p class="text-muted" style="margin-top: -16px; margin-bottom: 16px; font-size: 0.85rem;">
+              Kategori komitmen tindakan nyata yang paling sering didaftarkan oleh pengurus.
+            </p>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Kategori Komitmen</th>
+                    <th style="width: 150px;">Jumlah</th>
+                  </tr>
+                </thead>
+                <tbody id="topCommitmentsTableBody">
+                  <tr>
+                    <td colspan="2" style="text-align: center; color: var(--text-muted);">Memuat daftar komitmen...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="admin-title-sec"><span>⚠️</span> Hambatan Terbesar (Perubahan Paling Sulit)</div>
+            <p class="text-muted" style="margin-top: -16px; margin-bottom: 16px; font-size: 0.85rem;">
+              Analisis tingkat hambatan/kegagalan aksi nyata pengurus per konsep pola pikir (diurutkan berdasarkan rasio
+              hambatan tertinggi).
+            </p>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Konsep Pola Pikir</th>
+                    <th style="width: 130px; text-align: center;">Tindakan Sukses</th>
+                    <th style="width: 130px; text-align: center;">Mengalami Hambatan</th>
+                    <th style="width: 130px; text-align: center;">Total Evaluasi</th>
+                    <th style="width: 150px; text-align: center; color: #f87171;">Rasio Hambatan (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="difficultyTableBody">
+                  <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-muted);">Memuat analisis kesulitan...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="admin-title-sec"><span>⚡</span> Materi Paling Berdampak (Mengubah Cara Berpikir)</div>
+            <p class="text-muted" style="margin-top: -16px; margin-bottom: 16px; font-size: 0.85rem;">
+              Materi yang paling banyak dinilai "Sangat Menampar" atau "Mengubah Cara Berpikir" oleh pembaca (Impact
+              Level 3-4).
+            </p>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Judul Materi</th>
+                    <th>Refleksi Berdampak (3-4)</th>
+                    <th>Total Pembaca Merefleksi</th>
+                  </tr>
+                </thead>
+                <tbody id="impactfulMaterialsTableBody">
+                  <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-muted);">Memuat daftar materi...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="admin-title-sec"><span>💡</span> Ide Paling Membekas Pengurus (Favorite Insights)</div>
+            <p class="text-muted" style="margin-top: -16px; margin-bottom: 16px; font-size: 0.85rem;">
+              Kalimat/gagasan materi pembinaan yang paling membekas bagi pengurus (15 data terbaru).
+            </p>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Pengurus</th>
+                    <th>Materi</th>
+                    <th>Insight yang Membekas</th>
+                  </tr>
+                </thead>
+                <tbody id="insightsTableBody">
+                  <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-muted);">Memuat daftar insight...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="admin-title-sec"><span>🌱</span> Kisah Perubahan Nyata Pengurus (Success Stories)</div>
+            <p class="text-muted" style="margin-top: -16px; margin-bottom: 16px; font-size: 0.85rem;">
+              Cerita nyata perkembangan dan keberhasilan tindakan pengurus di lapangan (Lolos moderasi > 20 karakter).
+            </p>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th style="width: 150px;">Pengurus</th>
+                    <th style="width: 200px;">Tema Perubahan</th>
+                    <th>Cerita Pengalaman Nyata</th>
+                    <th style="width: 130px; text-align: center;">Tingkat</th>
+                  </tr>
+                </thead>
+                <tbody id="storiesTableBody">
+                  <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-muted);">Memuat kisah perubahan...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PROGRES PENGURUS -->
+      <div id="tab-pengurus" class="tab-content-admin" style="display: none;">
+        <div class="admin-card">
+          <div class="admin-title-sec"><span>👥</span> Monitoring Keaktifan & Progres Belajar Pengurus</div>
+          <p class="text-muted" style="margin-top: -16px; margin-bottom: 20px; font-size: 0.85rem;">
+            Tujuan dashboard ini adalah memantau kebiasaan belajar dan komitmen untuk pembinaan, bukan melakukan
+            penilaian atau kompetisi.
+          </p>
+
+          <div class="admin-search-wrap">
+            <input type="text" id="userSearchInput" class="form-input" placeholder="Cari berdasarkan nama atau email..."
+              style="flex: 2;">
+            <select id="roleFilter" class="form-input" style="flex: 1;">
+              <option value="">Semua Jabatan (Role)</option>
+              <option value="pengurus">Pengurus</option>
+              <option value="bakormaz">Bakormaz</option>
+              <option value="admin">Admin</option>
+              <option value="panitia">Panitia</option>
+              <option value="peserta">Peserta</option>
+              <option value="bkmz">BKMZ</option>
+            </select>
+            <select id="bkmzFilter" class="form-input" style="flex: 1;">
+              <option value="">Semua BKMZ</option>
+            </select>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Nama Pengurus</th>
+                  <th>Jabatan & Pekerjaan</th>
+                  <th>Asal MZ</th>
+                  <th>Asal BKMZ</th>
+                  <th>Materi Dibaca</th>
+                  <th>Kuis Selesai</th>
+                  <th>Refleksi Ditulis</th>
+                </tr>
+              </thead>
+              <tbody id="userProgressTableBody">
+                <tr>
+                  <td colspan="7" style="text-align: center; color: var(--text-muted);">Memuat daftar pengurus...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: WEEKLY FOCUS SETUP -->
+      <div id="tab-weekly" class="tab-content-admin" style="display: none;">
+        <div class="admin-card">
+          <div class="admin-title-sec"><span>📅</span> Atur Fokus Tema Minggu Ini (`weekly_focus`)</div>
+          <p class="text-muted" style="margin-top: -16px; margin-bottom: 24px; font-size: 0.85rem;">
+            Mengaktifkan fokus mingguan akan memunculkan banner tema di halaman depan, dan seluruh pengurus diarahkan
+            untuk mempelajari konsep ini.
+          </p>
+
+          <form id="weeklyFocusForm">
+            <div class="form-group">
+              <label for="wfConcept">Pilih Konsep Inti Pembinaan</label>
+              <select id="wfConcept" class="form-input" required></select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div class="form-group">
+                <label for="wfStart">Tanggal Mulai</label>
+                <input type="date" id="wfStart" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="wfEnd">Tanggal Selesai</label>
+                <input type="date" id="wfEnd" class="form-input" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Pilih 3 Materi Pendukung (Ketik ID Materi)</label>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+                <div>
+                  <input type="number" id="wfMat1" class="form-input" placeholder="ID Materi 1" required min="1">
+                  <span class="lookup-title" id="lookup1"></span>
+                </div>
+                <div>
+                  <input type="number" id="wfMat2" class="form-input" placeholder="ID Materi 2" required min="1">
+                  <span class="lookup-title" id="lookup2"></span>
+                </div>
+                <div>
+                  <input type="number" id="wfMat3" class="form-input" placeholder="ID Materi 3" required min="1">
+                  <span class="lookup-title" id="lookup3"></span>
+                </div>
+              </div>
+            </div>
+
+            <div style="text-align: right; margin-top: 30px;">
+              <button type="submit" class="btn btn-primary" id="weeklySubmitBtn">Simpan & Aktifkan Tema Minggu
+                Ini</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 4: CFM CONTROL -->
+      <div id="tab-cfm" class="tab-content-admin" style="display: none;">
+        <div class="admin-card">
+          <div class="admin-title-sec"><span>📢</span> Kontrol Persiapan CFM (Coffee Morning)</div>
+          <p class="text-muted" style="margin-top: -16px; margin-bottom: 24px; font-size: 0.85rem;">
+            Mengaktifkan banner persiapan diskusi CFM berdasarkan materi yang telah ditentukan. Materi ini akan menjadi
+            fokus diskusi yang dipandu fasilitator melalui metode bertanya, menggali pemikiran peserta, dan memastikan
+            pembahasan tetap sesuai substansi materi.
+          </p>
+
+          <div
+            style="background: rgba(212,168,83,0.08); border: 1px solid rgba(212,168,83,0.25); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+            <div
+              style="font-size: 0.75rem; font-weight: 800; color: var(--text-gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">
+              ① Tentukan Fokus CFM</div>
+            <div class="form-group">
+              <label for="cfmConcept">Konsep Utama yang akan Digali</label>
+              <select id="cfmConcept" class="form-input"></select>
+            </div>
+            <div class="form-group" style="margin-top: 16px;">
+              <label for="cfmBehaviorGap">Target Behavior Gap yang Ingin Diperbaiki</label>
+              <select id="cfmBehaviorGap" class="form-input"></select>
+            </div>
+          </div>
+
+          <div
+            style="background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+            <div
+              style="font-size: 0.75rem; font-weight: 800; color: var(--emerald-400); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">
+              ② Pilih Materi CFM</div>
+            <div class="form-group">
+              <label for="cfmId">ID Materi CFM Aktif <span style="font-weight: 400; color: var(--text-muted);">(ketik
+                  manual atau klik saran di bawah)</span></label>
+              <input type="number" id="cfmId" class="form-input" placeholder="Ketik ID materi fatwa, misal: 789"
+                min="1">
+              <span class="lookup-title" id="cfmLookup"></span>
+            </div>
+            <div style="margin-top: 12px;">
+              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700; margin-bottom: 8px;">💡 Saran
+                Materi (sesuai konsep terpilih):</div>
+              <div id="cfmMateriSuggest" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <div style="color: var(--text-muted); font-size: 0.82rem; font-style: italic;">← Pilih konsep dulu untuk
+                  melihat saran materi</div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+            <div
+              style="font-size: 0.75rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">
+              ③ Isi Panduan CFM</div>
+            <div class="form-group">
+              <label for="cfmWhyImportant">Mengapa Tema Ini Penting?</label>
+              <div id="cfmWhyImportantSuggest" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+              </div>
+              <textarea id="cfmWhyImportant" class="form-input" style="min-height: 70px;"
+                placeholder="Tuliskan latar belakang tema ini..."></textarea>
+            </div>
+            <div class="form-group" style="margin-top: 20px;">
+              <label for="cfmThinkingObjective">Tujuan Berpikir CFM</label>
+              <div id="cfmThinkingObjectiveSuggest"
+                style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;"></div>
+              <textarea id="cfmThinkingObjective" class="form-input" style="min-height: 70px;"
+                placeholder="Tuliskan tujuan berpikir utama..."></textarea>
+            </div>
+            <div class="form-group" style="margin-top: 20px;">
+              <label for="cfmQuestions">Pertanyaan Pemantik CFM</label>
+              <div id="cfmQuestionsSuggest" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;"></div>
+              <textarea id="cfmQuestions" class="form-input" style="min-height: 90px;"
+                placeholder="Tuliskan pertanyaan pemantik diskusi..."></textarea>
+            </div>
+            <div class="form-group" style="margin-top: 20px;">
+              <label for="cfmTargetCommitment">Komitmen yang akan Dievaluasi Minggu Depan</label>
+              <div id="cfmTargetCommitmentSuggest"
+                style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;"></div>
+              <textarea id="cfmTargetCommitment" class="form-input" style="min-height: 70px;"
+                placeholder="Misal: Melakukan konsultasi dengan minimal 2 orang sebelum mengambil keputusan utama"></textarea>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 24px;">
+            <label>Status Sesi CFM Bersama</label>
+            <div class="switch-container" id="cfmSwitch">
+              <div class="switch-bg">
+                <div class="switch-knob"></div>
+              </div>
+              <span id="cfmStatusLabel" style="font-weight: 700;">TIDAK AKTIF</span>
+            </div>
+          </div>
+          <div
+            style="text-align: right; margin-top: 30px; border-top: 1px solid var(--border-subtle); padding-top: 20px;">
+            <button class="btn btn-primary" id="saveCfmBtn">Simpan Konfigurasi CFM</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: AI GAME GENERATOR -->
+      <div id="tab-games-ai" class="tab-content-admin" style="display: none;">
+        <div class="admin-card">
+          <div class="admin-title-sec"><span>🎮</span> AI Game Asset Generator & Pipeline</div>
+          <p class="text-muted" style="margin-top: -16px; margin-bottom: 24px; font-size: 0.85rem;">
+            Gunakan AI Groq untuk men-generate skenario game (Decision Maker, Flow of Wisdom, Wisdom Match) berdasarkan
+            referensi teks fatwa secara otomatis, memvalidasinya, dan menyimpannya langsung ke Firestore.
+          </p>
+
+          <!-- Toggle Mode -->
+          <div
+            style="display: flex; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+            <button class="admin-tab-btn active" id="btnModeSingle"
+              style="padding: 6px 12px; font-size: 0.85rem; border-bottom: none;">
+              ⚖️ Generate Tunggal (Single)</button>
+            <button class="admin-tab-btn" id="btnModeBatch"
+              style="padding: 6px 12px; font-size: 0.85rem; border-bottom: none;">
+              📦 Generate Massal (Batch)</button>
+          </div>
+
+          <!-- SINGLE GENERATION FORM -->
+          <div id="panelSingleGenerate">
+            <div
+              style="background: rgba(212,168,83,0.08); border: 1px solid rgba(212,168,83,0.25); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+              <div
+                style="font-size: 0.75rem; font-weight: 800; color: var(--text-gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">
+                ① Parameter Generator</div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                  <label for="aiGameType">Pilih Jenis Game</label>
+                  <select id="aiGameType" class="form-input">
+                    <option value="decision-maker">⚖️ Decision Maker (MOBA Kehidupan)</option>
+                    <option value="flow-wisdom">🌊 Flow of Wisdom (Jalan Mengalir)</option>
+                    <option value="wisdom-match">🧩 Wisdom Match (Pencocok Hikmah)</option>
+                    <option value="quiz">📝 Kuis Hikmah (Quiz)</option>
+                    <option value="material-quiz">📖 Kuis Materi (10 Soal - Tab Materi)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="aiFatwaId">Pilih Materi Fatwa</label>
+                  <select id="aiFatwaId" class="form-input"></select>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px;">
+                <div class="form-group">
+                  <label for="aiUserJob">Target Profesi / Aktor</label>
+                  <select id="aiUserJob" class="form-input">
+                    <option value="Masyarakat Umum / Pekerja">Umum / Pekerja</option>
+                    <option value="dokter">Dokter</option>
+                    <option value="guru">Guru</option>
+                    <option value="karyawan swasta">Karyawan Swasta</option>
+                    <option value="bendahara">Bendahara</option>
+                    <option value="mahasiswa">Mahasiswa / Pelajar</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="aiDifficulty">Tingkat Kesulitan</label>
+                  <select id="aiDifficulty" class="form-input">
+                    <option value="medium">Sedang (Medium)</option>
+                    <option value="easy">Mudah (Easy)</option>
+                    <option value="hard">Sulit (Hard)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="text-align: right; margin-top: 20px;">
+                <button class="btn btn-primary" id="btnGenerateGameAI"
+                  style="background: linear-gradient(135deg, var(--emerald-500), #34d399); font-weight: bold;">
+                  ✨ Mulai Generate Aset dengan AI
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BATCH GENERATION FORM -->
+          <div id="panelBatchGenerate"
+            style="display: none; background: rgba(212,168,83,0.08); border: 1px solid rgba(212,168,83,0.25); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+            <div
+              style="font-size: 0.75rem; font-weight: 800; color: var(--text-gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">
+              ① Parameter Batch Generator</div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div class="form-group">
+                <label>Pilih Jenis Game (Bisa pilih lebih dari satu)</label>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                  <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                    <input type="checkbox" id="chkBatchDecision" checked
+                      style="width:16px; height:16px; accent-color:var(--emerald-500);">
+                    ⚖️ Decision Maker (MOBA Kehidupan)
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                    <input type="checkbox" id="chkBatchFlow" checked
+                      style="width:16px; height:16px; accent-color:var(--emerald-500);">
+                    🌊 Flow of Wisdom (Jalan Mengalir)
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                    <input type="checkbox" id="chkBatchMatch" checked
+                      style="width:16px; height:16px; accent-color:var(--emerald-500);">
+                    🧩 Wisdom Match (Pencocok Hikmah)
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                    <input type="checkbox" id="chkBatchQuiz" checked
+                      style="width:16px; height:16px; accent-color:var(--emerald-500);">
+                    📝 Kuis Hikmah (Quiz)
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                    <input type="checkbox" id="chkBatchMaterialQuiz" checked
+                      style="width:16px; height:16px; accent-color:var(--emerald-500);">
+                    📖 Kuis Materi (10 Soal - Tab Materi)
+                  </label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Pilih Target Profesi / Aktor (Bisa pilih lebih dari satu)</label>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                  <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                    <input type="checkbox" id="chkJobUmum" checked
+                      style="width:16px; height:16px; accent-color:var(--emerald-500);">
+                    Umum / Pekerja
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                    <input type="checkbox" id="chkJobGuru" checked
+                      style="width:16px; height:16px; accent-color:var(--emerald-500);">
+                    Guru
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                    <input type="checkbox" id="chkJobDokter" checked
+                      style="width:16px; height:16px; accent-color:var(--emerald-500);">
+                    Dokter
+                  </label>
+                  <div style="margin-top: 10px;">
+                    <label for="batchCustomJobs"
+                      style="font-weight: normal; font-size: 0.82rem; color: var(--text-secondary);">Ketik pekerjaan
+                      kustom lainnya (pisahkan koma):</label>
+                    <input type="text" id="batchCustomJobs" class="form-input"
+                      placeholder="Contoh: Wiraswasta, Mahasiswa, Ustaz"
+                      style="margin-top: 4px; padding: 8px 12px; font-size: 0.85rem;">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px;">
+              <div class="form-group">
+                <label for="batchFatwasRange">Pilih Rentang Materi Fatwa</label>
+                <select id="batchFatwasRange" class="form-input">
+                  <option value="recent5">5 Materi Teratas / Terbaru</option>
+                  <option value="recent10">10 Materi Teratas / Terbaru</option>
+                  <option value="recent20">20 Materi Teratas / Terbaru</option>
+                  <option value="custom">Materi Tertentu (Ketik ID / Range)</option>
+                  <option value="all">Semua Materi (Hati-hati limit Harian!)</option>
+                </select>
+                <div id="divBatchCustomIds" style="display:none; margin-top:8px;">
+                  <input type="text" id="batchCustomIdsInput" class="form-input"
+                    placeholder="Contoh: 786-790 atau 790,789,788" style="padding: 8px 12px; font-size: 0.85rem;">
+                  <span style="font-size: 0.72rem; color: var(--text-muted); display: block; margin-top: 4px;">Ketik
+                    rentang ID (misal: 786-790) atau daftar ID dipisahkan koma.</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="batchRateDelay">Jeda (Delay) per Request (milidetik)</label>
+                <input type="number" id="batchRateDelay" class="form-input" value="4000" min="2000">
+                <span
+                  style="font-size: 0.72rem; color: var(--text-muted); display: block; margin-top: 4px;">*Rekomendasi
+                  4000-5000 ms agar aman dari limit RPM/TPM gratis Groq.</span>
+              </div>
+            </div>
+
+            <div style="text-align: right; margin-top: 20px;">
+              <button class="btn btn-primary" id="btnStartBatchAI"
+                style="background: linear-gradient(135deg, var(--gold-400), var(--text-gold)); font-weight: bold; color: black;">
+                🚀 Mulai Generate Massal (Batch)
+              </button>
+            </div>
+          </div>
+
+          <!-- STATUS & PREVIEW BOX -->
+          <div id="aiGeneratorStatus"
+            style="display: none; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+            <div
+              style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+              <span id="aiStatusIcon">⚙️</span>
+              <span id="aiStatusText">Memulai proses...</span>
+            </div>
+            <div class="qz-progress-bar" id="aiProgressBarWrap"
+              style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; display: none; margin-bottom: 12px;">
+              <div class="qz-progress-fill" id="aiProgressBarFill"
+                style="width: 0%; height: 100%; background: var(--emerald-500); transition: width 0.3s;"></div>
+            </div>
+            <pre id="aiPreviewArea"
+              style="display: none; background: #0f172a; padding: 16px; border-radius: 8px; font-size: 0.82rem; max-height: 350px; overflow-y: auto; color: #34d399; font-family: monospace; border: 1px solid #1e293b;"></pre>
+            <div id="aiLogArea"
+              style="display: none; background: #0f172a; padding: 16px; border-radius: 8px; font-size: 0.82rem; max-height: 350px; overflow-y: auto; color: #e2e8f0; font-family: monospace; border: 1px solid #1e293b; margin-top: 12px; line-height: 1.6;">
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD: PENDING REQUESTS -->
+        <div class="admin-card" id="cardPendingRequests" style="margin-top: 24px;">
+          <div class="admin-title-sec" style="display: flex; justify-content: space-between; align-items: center;">
+            <span>📥 Daftar Permintaan Aset Tertunda (Pending Requests)</span>
+            <button class="btn btn-primary" id="btnRefreshPending" style="padding: 4px 10px; font-size: 0.78rem; background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-muted); font-weight: normal;">
+              🔄 Segarkan
+            </button>
+          </div>
+          <p class="text-muted" style="margin-top: -16px; margin-bottom: 20px; font-size: 0.82rem;">
+            Daftar aset kuis/game yang otomatis didaftarkan ketika pemain menemui halaman kuis/game kosong di aplikasi.
+          </p>
+
+          <!-- QUEUE MONITOR & METRICS WIDGETS -->
+          <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-bottom: 24px;">
+            <!-- Metrics Box -->
+            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px;">
+              <div style="font-size: 0.72rem; font-weight: bold; color: var(--text-gold); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px;">📊 Status Antrean (Queue Status)</div>
+              <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center;">
+                <div style="background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); border-radius: 6px; padding: 10px 4px;">
+                  <div style="font-size: 1.3rem; font-weight: bold; color: #fbbf24;" id="statPending">0</div>
+                  <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 4px; font-weight: 700;">PENDING</div>
+                </div>
+                <div style="background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); border-radius: 6px; padding: 10px 4px;">
+                  <div style="font-size: 1.3rem; font-weight: bold; color: #3b82f6;" id="statProcessing">0</div>
+                  <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 4px; font-weight: 700;">RUNNING</div>
+                </div>
+                <div style="background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); border-radius: 6px; padding: 10px 4px;">
+                  <div style="font-size: 1.3rem; font-weight: bold; color: #34d399;" id="statReady">0</div>
+                  <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 4px; font-weight: 700;">READY</div>
+                </div>
+                <div style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 6px; padding: 10px 4px;">
+                  <div style="font-size: 1.3rem; font-weight: bold; color: #ef4444;" id="statFailed">0</div>
+                  <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 4px; font-weight: 700;">FAILED</div>
+                </div>
+                <div style="background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.3); border-radius: 6px; padding: 10px 4px;">
+                  <div style="font-size: 1.3rem; font-weight: bold; color: #f43f5e;" id="statInvalid">0</div>
+                  <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 4px; font-weight: 700;">INVALID</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Worker Status -->
+            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div style="font-size: 0.72rem; font-weight: bold; color: var(--text-gold); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: space-between;">
+                  <span>⚙️ Status Worker</span>
+                  <span id="workerIndicator" style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8;"></span>
+                </div>
+                <div style="font-size: 0.8rem; line-height: 1.5; color: var(--text-primary);">
+                  Status: <b id="workerState">IDLE</b><br>
+                  Aset Aktif: <span id="workerAsset" style="color: var(--text-muted);">Tidak Ada</span><br>
+                  ID Materi: <span id="workerFatwa" style="color: var(--text-muted); font-weight: bold;">N/A</span>
+                </div>
+              </div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 6px; display: flex; justify-content: space-between;">
+                <span>Elapsed: <span id="workerElapsed" style="font-weight: bold; color: var(--text-primary);">0s</span></span>
+                <span>Retry: <span id="workerRetry" style="font-weight: bold; color: var(--text-primary);">0/3</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Queue Progress Indicator -->
+          <div id="queueProgressWrap" style="display: none; background: rgba(255,255,255,0.01); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px 16px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; margin-bottom: 6px;">
+              <span style="font-weight: bold; color: var(--text-gold);">🔄 Memproses Antrean Aset...</span>
+              <span id="queueProgressText" style="font-weight: 800;">0 / 0</span>
+            </div>
+            <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden;">
+              <div id="queueProgressFill" style="width: 0%; height: 100%; background: var(--emerald-500); transition: width 0.3s;"></div>
+            </div>
+          </div>
+
+          <!-- Modal Error Detail Overlay -->
+          <div id="errorDetailModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 99999; justify-content: center; align-items: center;">
+            <div style="background: #1e293b; border: 1px solid #475569; border-radius: 12px; width: 90%; max-width: 600px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 16px;">
+                <h3 style="margin: 0; color: #f43f5e; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">❌ Log Detail Kesalahan Validasi</h3>
+                <button onclick="document.getElementById('errorDetailModal').style.display='none'" style="background: none; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
+              </div>
+              <pre id="errorDetailPre" style="background: #0f172a; border: 1px solid #1e293b; border-radius: 6px; padding: 16px; font-size: 0.8rem; overflow-y: auto; max-height: 300px; font-family: monospace; white-space: pre-wrap; color: #f87171; line-height: 1.5;"></pre>
+              <div style="text-align: right; margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="document.getElementById('errorDetailModal').style.display='none'" style="padding: 6px 16px; font-size: 0.85rem;">Tutup</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+            <table class="admin-table" style="font-size: 0.85rem; width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="text-align: left; border-bottom: 1px solid var(--border-subtle);">
+                  <th style="padding: 10px;">ID Materi</th>
+                  <th style="padding: 10px;">Judul/Kategori</th>
+                  <th style="padding: 10px;">Tipe Aset</th>
+                  <th style="padding: 10px;">Status</th>
+                  <th style="padding: 10px;">Waktu Request</th>
+                  <th style="padding: 10px;">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="pendingRequestsTableBody">
+                <tr>
+                  <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                    Memuat daftar permintaan tertunda...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="text-align: right; margin-top: 16px; display: flex; justify-content: flex-end; gap: 12px;">
+            <button class="btn btn-secondary" id="btnLoadPendingToBatch" style="font-size: 0.85rem; font-weight: bold;" disabled>
+              🔍 Scan Pending (Pindahkan ke Antrean Batch)
+            </button>
+            <button class="btn btn-primary" id="btnProcessPendingNow" style="background: linear-gradient(135deg, var(--emerald-500), #34d399); font-weight: bold; font-size: 0.85rem;" disabled>
+              ⚡ Start Queue (Mulai Proses Antrean)
+            </button>
+          </div>
+        </div>
+      </div>
+
+    <!-- TAB: MASTER DATA -->
+    <div id="tab-master-data" class="tab-content-admin" style="display: none;">
+      <div style="margin-bottom: 24px;">
+        <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary); margin: 0 0 6px;">🗂 Master Data Organisasi</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Kelola data referensi organisasi: BKMZ, Majelis Zikir, Jabatan, dan Pekerjaan.</p>
+      </div>
+
+      <!-- Sub-tabs Master Data -->
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+        <button class="btn btn-secondary md-sub-tab active" data-md-target="md-bkmz" id="mdTabBkmz" style="font-size: 0.8rem;">🏢 BKMZ</button>
+        <button class="btn btn-secondary md-sub-tab" data-md-target="md-mz" id="mdTabMz" style="font-size: 0.8rem;">🕌 Majelis Zikir</button>
+        <button class="btn btn-secondary md-sub-tab" data-md-target="md-role" id="mdTabRole" style="font-size: 0.8rem;">🎖 Jabatan</button>
+        <button class="btn btn-secondary md-sub-tab" data-md-target="md-job" id="mdTabJob" style="font-size: 0.8rem;">💼 Pekerjaan</button>
+      </div>
+
+      <!-- Panel BKMZ -->
+      <div id="md-bkmz" class="md-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <strong style="color: var(--text-primary);">Daftar BKMZ</strong>
+          <button class="btn btn-primary" id="btnAddBkmz" style="font-size: 0.8rem;">+ Tambah BKMZ</button>
+        </div>
+        <div id="md-bkmz-list" style="color: var(--text-muted); font-size: 0.9rem;">Memuat data BKMZ...</div>
+      </div>
+
+      <!-- Panel MZ -->
+      <div id="md-mz" class="md-panel" style="display:none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <strong style="color: var(--text-primary);">Daftar Majelis Zikir (MZ)</strong>
+          <button class="btn btn-primary" id="btnAddMz" style="font-size: 0.8rem;">+ Tambah MZ</button>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <select id="mdMzBkmzFilter" style="background: var(--bg-surface-2); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem;">
+            <option value="">Semua BKMZ</option>
+          </select>
+        </div>
+        <div id="md-mz-list" style="color: var(--text-muted); font-size: 0.9rem;">Memuat data MZ...</div>
+      </div>
+
+      <!-- Panel Role -->
+      <div id="md-role" class="md-panel" style="display:none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <strong style="color: var(--text-primary);">Daftar Jabatan (Role)</strong>
+          <button class="btn btn-primary" id="btnAddRole" style="font-size: 0.8rem; opacity: 0.5;" disabled title="Hanya bisa diubah oleh Super Admin">🔒 Hanya Super Admin</button>
+        </div>
+        <div id="md-role-list" style="color: var(--text-muted); font-size: 0.9rem;">Memuat data Jabatan...</div>
+      </div>
+
+      <!-- Panel Job -->
+      <div id="md-job" class="md-panel" style="display:none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <strong style="color: var(--text-primary);">Daftar Pekerjaan (Job)</strong>
+          <button class="btn btn-primary" id="btnAddJob" style="font-size: 0.8rem;">+ Tambah Pekerjaan</button>
+        </div>
+        <div id="md-job-list" style="color: var(--text-muted); font-size: 0.9rem;">Memuat data Pekerjaan...</div>
+      </div>
+    </div>
+
+
+  <!-- TAB: KELOLA PENGGUNA -->
+  <div id="tab-users" class="tab-content-admin" style="display: none;">
+    <div style="margin-bottom: 24px;">
+      <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary); margin: 0 0 6px;">👥 Kelola Pengguna</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Approve pendaftaran baru, kelola pengguna aktif, dan tinjau pengguna yang diblokir.</p>
+    </div>
+
+    <!-- Sub-tabs Users -->
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+      <button class="btn btn-secondary usr-sub-tab active" data-usr-target="usr-pending" style="font-size:0.8rem;">
+        ⏳ Menunggu Approval <span id="pendingCount" style="background:rgba(212,168,83,0.2);color:var(--gold-400);border-radius:99px;padding:1px 8px;font-size:0.75rem;margin-left:4px;">0</span>
+      </button>
+      <button class="btn btn-secondary usr-sub-tab" data-usr-target="usr-active" style="font-size:0.8rem;">✅ Pengguna Aktif</button>
+      <button class="btn btn-secondary usr-sub-tab" data-usr-target="usr-blocked" style="font-size:0.8rem;">🚫 Non-Aktif / Blokir</button>
+    </div>
+
+    <!-- Search + Filter -->
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+      <input type="text" id="usrSearch" placeholder="🔍 Cari nama atau email..." style="flex:1; min-width:200px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:10px; color:var(--text-primary); padding:10px 14px; font-size:0.85rem;" />
+      <select id="usrBkmzFilter" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); color:var(--text-primary); padding:10px 14px; border-radius:10px; font-size:0.85rem;">
+        <option value="">Semua BKMZ</option>
+      </select>
+    </div>
+
+    <!-- Panel: Pending -->
+    <div id="usr-pending" class="usr-panel">
+      <div id="usr-pending-list" style="color:var(--text-muted); font-size:0.9rem;">Memuat data...</div>
+    </div>
+
+    <!-- Panel: Active -->
+    <div id="usr-active" class="usr-panel" style="display:none;">
+      <div id="usr-active-list" style="color:var(--text-muted); font-size:0.9rem;">Memuat data...</div>
+    </div>
+
+    <!-- Panel: Blocked -->
+    <div id="usr-blocked" class="usr-panel" style="display:none;">
+      <div id="usr-blocked-list" style="color:var(--text-muted); font-size:0.9rem;">Memuat data...</div>
+    </div>
+  </div>
+
+
+  <!-- CUSTOM CONFIRM MODAL FOR WEBVIEW ROBUSTNESS -->
+  <div id="customConfirmModal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.85); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--bg-card, #1a221a); border:1px solid var(--border-subtle, rgba(255,255,255,0.08)); border-radius:20px; padding:28px 24px; max-width:400px; width:100%; box-shadow:0 24px 64px rgba(0,0,0,0.75); text-align:center;">
+      <div id="confirmIcon" style="font-size:3.2rem; margin-bottom:16px; line-height:1;">❓</div>
+      <h3 id="confirmTitle" style="color:var(--text-primary, #f0f4f0); font-size:1.25rem; font-weight:800; margin-bottom:10px; font-family:'Plus Jakarta Sans', sans-serif;">Konfirmasi Tindakan</h3>
+      <p id="confirmMessage" style="color:var(--text-muted, #6b7f6b); font-size:0.88rem; line-height:1.6; margin-bottom:28px; font-family:'Plus Jakarta Sans', sans-serif;">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+      <div style="display:flex; gap:12px; font-family:'Plus Jakarta Sans', sans-serif;">
+        <button id="btnConfirmCancel" style="flex:1; background:transparent; border:1px solid var(--border-subtle, rgba(255,255,255,0.1)); color:var(--text-secondary, #a8b8a8); padding:12px; border-radius:12px; font-weight:700; font-size:0.9rem; cursor:pointer; transition:background 0.2s;">Batal</button>
+        <button id="btnConfirmOK" style="flex:1; background:var(--emerald-500, #10b981); border:none; color:#0a0f0a; padding:12px; border-radius:12px; font-weight:700; font-size:0.9rem; cursor:pointer; transition:transform 0.2s;">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="scrollTopMount"></div>
+
+  <div id="footerMount"></div>
+
+  <!-- Fungsi global (non-module) agar bisa dipanggil dari onclick -->
+  <script>
+    function clearCacheAndReload() {
+      const btn = document.getElementById('clearCacheBtn');
+      if (btn) { btn.textContent = '⏳ Memuat...'; btn.disabled = true; }
+      ['mh_data_cache_v3', 'mh_data_time_v3', 'mh_data_cache', 'mh_data_time'].forEach(key => {
+        localStorage.removeItem(key);
+      });
+      sessionStorage.clear();
+      setTimeout(() => window.location.reload(), 200);
+    }
+  </script>
+
+  <script type="module">
+    import { initPage } from './js/app.js?v=16.0';
+    import { requireAuth, isAdmin } from './js/auth.js?v=16.0';
+    import { loadFatwaData, getFatwaById } from './js/data.js?v=16.0';
+    import { db } from './js/firebase-config.js?v=16.0';
+    import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getAdminStats, getAllUsersProgress, saveWeeklyFocus, CONCEPTS, BEHAVIOR_GAPS } from './js/learning-platform.js?v=16.0';
+    import { bootstrap } from './js/games/bootstrap.js?v=16.0';
+    import { registerGenerators } from './js/games/core/asset-generator-registry.js?v=16.0';
+    import { AssetCatalogService } from './js/games/services/asset-catalog-service.js?v=16.0';
+    import { QueueRunner } from './js/games/services/queue-runner.js?v=16.0';
+    import { ASSET_STATUS } from './js/games/core/asset-type-registry.js?v=16.0';
+
+    let user = null;
+    let allFatwas = [];
+    let cfmIsActive = false;
+    let usersDataCache = null;
+
+    // Handler global untuk tab kelola pengguna (inline onclick support)
+    window.adminApprove = async (email) => {
+      if (!confirm(`Approve akun ${email}?`)) return;
+      try {
+        const { db } = await import('./js/firebase-config.js?v=16.0');
+        const { doc, updateDoc, Timestamp } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+        const ref = doc(db, 'users', email.toLowerCase());
+        await updateDoc(ref, {
+          status: 'active',
+          updatedAt: Timestamp.now(),
+          approvedAt: Timestamp.now(),
+          approvedBy: user?.email || 'admin'
+        });
+        alert(`Akun ${email} berhasil disetujui!`);
+        window.location.reload();
+      } catch (err) {
+        alert("Gagal menyetujui akun: " + err.message);
+      }
+    };
+
+    window.adminReject = async (email) => {
+      if (!confirm(`Tolak dan blokir akun ${email}?`)) return;
+      try {
+        const { db } = await import('./js/firebase-config.js?v=16.0');
+        const { doc, updateDoc, Timestamp } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+        const ref = doc(db, 'users', email.toLowerCase());
+        await updateDoc(ref, {
+          status: 'blocked',
+          updatedAt: Timestamp.now()
+        });
+        alert(`Akun ${email} berhasil ditolak/diblokir.`);
+        window.location.reload();
+      } catch (err) {
+        alert("Gagal menolak akun: " + err.message);
+      }
+    };
+
+    window.adminBlock = async (email) => {
+      if (!confirm(`Blokir akun ${email}?`)) return;
+      try {
+        const { db } = await import('./js/firebase-config.js?v=16.0');
+        const { doc, updateDoc, Timestamp } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+        const ref = doc(db, 'users', email.toLowerCase());
+        await updateDoc(ref, {
+          status: 'blocked',
+          updatedAt: Timestamp.now()
+        });
+        alert(`Akun ${email} berhasil diblokir.`);
+        window.location.reload();
+      } catch (err) {
+        alert("Gagal memblokir akun: " + err.message);
+      }
+    };
+
+    window.adminRestore = async (email) => {
+      if (!confirm(`Pulihkan akun ${email} menjadi aktif?`)) return;
+      try {
+        const { db } = await import('./js/firebase-config.js?v=16.0');
+        const { doc, updateDoc, Timestamp } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+        const ref = doc(db, 'users', email.toLowerCase());
+        await updateDoc(ref, {
+          status: 'active',
+          updatedAt: Timestamp.now(),
+          approvedAt: Timestamp.now(),
+          approvedBy: user?.email || 'admin'
+        });
+        alert(`Akun ${email} berhasil dipulihkan.`);
+        window.location.reload();
+      } catch (err) {
+        alert("Gagal memulihkan akun: " + err.message);
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initPage('admin');
+
+      // Inisialisasi games pipeline & generator registry
+      try {
+        await bootstrap(db);
+        await registerGenerators();
+      } catch (bootErr) {
+        console.error("Gagal menginisialisasi games pipeline registry:", bootErr);
+      }
+
+      // Admin Authorization
+      user = await requireAuth('mengakses dashboard admin');
+      if (!user || !isAdmin()) {
+        alert("Akses ditolak: Anda bukan administrator.");
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // Load fatwas for lookup
+      try {
+        allFatwas = await loadFatwaData();
+      } catch (e) {
+        console.warn("Gagal pramuat fatwa", e);
+      }
+
+      // Populate focus concepts dropdown
+      const conceptSelect = document.getElementById('wfConcept');
+      conceptSelect.innerHTML = '<option value="">-- Pilih Konsep Inti --</option>';
+      Object.entries(CONCEPTS).forEach(([id, meta]) => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = `${meta.theme} — ${meta.title}`;
+        conceptSelect.appendChild(opt);
+      });
+
+      // Auto-suggest 3 materi berdasarkan kategori
+      conceptSelect.addEventListener('change', () => {
+        const selectedConceptId = conceptSelect.value;
+        if (!selectedConceptId) {
+          document.getElementById('wfMat1').value = '';
+          document.getElementById('wfMat2').value = '';
+          document.getElementById('wfMat3').value = '';
+          ['wfMat1', 'wfMat2', 'wfMat3'].forEach(id => document.getElementById(id).dispatchEvent(new Event('input')));
+          return;
+        }
+
+        const matchingFatwas = allFatwas.filter(f => f.category === selectedConceptId);
+        matchingFatwas.sort((a, b) => b.id - a.id); // Pilih materi paling baru
+
+        if (matchingFatwas.length > 0) {
+          document.getElementById('wfMat1').value = matchingFatwas[0] ? matchingFatwas[0].id : '';
+          document.getElementById('wfMat2').value = matchingFatwas[1] ? matchingFatwas[1].id : '';
+          document.getElementById('wfMat3').value = matchingFatwas[2] ? matchingFatwas[2].id : '';
+
+          ['wfMat1', 'wfMat2', 'wfMat3'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el.value) el.dispatchEvent(new Event('input'));
+          });
+        }
+      });
+
+      // Populate CFM concepts dropdown
+      const cfmConcept = document.getElementById('cfmConcept');
+      cfmConcept.innerHTML = '<option value="">-- Pilih Konsep Inti --</option>';
+      Object.entries(CONCEPTS).forEach(([id, meta]) => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = `${meta.theme} — ${meta.title}`;
+        cfmConcept.appendChild(opt);
+      });
+
+      cfmConcept.addEventListener('change', () => {
+        const conceptId = cfmConcept.value;
+        renderCfmMateriSuggest(conceptId);
+        renderCfmTemplateSuggest(conceptId);
+      });
+
+      // Populate CFM behavior gaps dropdown
+      const cfmBehaviorGap = document.getElementById('cfmBehaviorGap');
+      cfmBehaviorGap.innerHTML = '<option value="">-- Pilih Target Behavior Gap --</option>';
+      BEHAVIOR_GAPS.forEach(gap => {
+        const opt = document.createElement('option');
+        opt.value = gap.situation;
+        opt.textContent = gap.situation;
+        cfmBehaviorGap.appendChild(opt);
+      });
+
+      // Load ringkasan
+      try {
+        await loadSummaryStats();
+      } catch (err) {
+        console.error("Gagal memuat ringkasan data admin:", err);
+        alert("Gagal memuat data statistik dari Firestore. Silakan coba klik tombol 'Refresh Data' di kanan atas atau periksa koneksi internet Anda.\nDetail: " + err.message);
+      }
+
+      // Set date defaults
+      const startInput = document.getElementById('wfStart');
+      const endInput = document.getElementById('wfEnd');
+      const today = new Date();
+      const nextWeek = new Date();
+      nextWeek.setDate(today.getDate() + 7);
+
+      startInput.value = today.toISOString().split('T')[0];
+      endInput.value = nextWeek.toISOString().split('T')[0];
+
+      // Tab handlers — HANYA untuk tombol utama yang punya data-target (bukan mode toggle di dalam panel)
+      const tabBtns = document.querySelectorAll('.admin-tab-btn[data-target]');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', async () => {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const target = btn.getAttribute('data-target');
+          document.querySelectorAll('.tab-content-admin').forEach(c => {
+            c.style.display = c.id === target ? 'block' : 'none';
+          });
+
+          // Lazy load tabs
+          try {
+            if (target === 'tab-pengurus') {
+              await loadPengurusTable();
+            } else if (target === 'tab-cfm') {
+              await loadCfmConfig();
+            } else if (target === 'tab-master-data') {
+              await loadMasterDataTab();
+            } else if (target === 'tab-users') {
+              await loadUsersTab();
+            }
+          } catch (err) {
+            console.error(`Gagal memuat data tab ${target}:`, err);
+            alert(`Gagal memuat data tab: ${err.message}`);
+          }
+        });
+      });
+
+      // Mode toggle di dalam panel AI Generator (Single / Batch)
+      document.getElementById('btnModeSingle').addEventListener('click', () => {
+        document.getElementById('panelSingleGenerate').style.display = 'block';
+        document.getElementById('panelBatchGenerate').style.display = 'none';
+        document.getElementById('btnModeSingle').classList.add('active');
+        document.getElementById('btnModeBatch').classList.remove('active');
+      });
+      document.getElementById('btnModeBatch').addEventListener('click', () => {
+        document.getElementById('panelSingleGenerate').style.display = 'none';
+        document.getElementById('panelBatchGenerate').style.display = 'block';
+        document.getElementById('btnModeBatch').classList.add('active');
+        document.getElementById('btnModeSingle').classList.remove('active');
+      });
+
+      // Bind lookups for material IDs
+      setupLookup('wfMat1', 'lookup1');
+      setupLookup('wfMat2', 'lookup2');
+      setupLookup('wfMat3', 'lookup3');
+      setupLookup('cfmId', 'cfmLookup');
+
+      // Weekly Focus submission
+      document.getElementById('weeklyFocusForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('weeklySubmitBtn');
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+
+        const conceptId = document.getElementById('wfConcept').value;
+        const start = document.getElementById('wfStart').value;
+        const end = document.getElementById('wfEnd').value;
+        const mat1 = document.getElementById('wfMat1').value;
+        const mat2 = document.getElementById('wfMat2').value;
+        const mat3 = document.getElementById('wfMat3').value;
+
+        try {
+          await saveWeeklyFocus(conceptId, start, end, [mat1, mat2, mat3], user.email);
+          alert("Fokus Mingguan berhasil diaktifkan!");
+          document.getElementById('weeklyFocusForm').reset();
+        } catch (err) {
+          alert("Gagal menyimpan fokus: " + err.message);
+        }
+        btn.disabled = false;
+        btn.textContent = "Simpan & Aktifkan Tema Minggu Ini";
+      });
+
+      // CFM Switch click
+      const cfmSwitch = document.getElementById('cfmSwitch');
+      cfmSwitch.addEventListener('click', () => {
+        cfmIsActive = !cfmIsActive;
+        updateCfmSwitchUI();
+      });
+
+      // Save CFM Config
+      document.getElementById('saveCfmBtn').addEventListener('click', async () => {
+        const saveBtn = document.getElementById('saveCfmBtn');
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Menyimpan...";
+
+        const cfmIdVal = parseInt(document.getElementById('cfmId').value);
+        const cfmConceptVal = document.getElementById('cfmConcept').value;
+        const cfmBehaviorGapVal = document.getElementById('cfmBehaviorGap').value;
+        const cfmWhyImportantVal = document.getElementById('cfmWhyImportant').value.trim();
+        const cfmThinkingObjectiveVal = document.getElementById('cfmThinkingObjective').value.trim();
+        const cfmQuestionsVal = document.getElementById('cfmQuestions').value.trim();
+        const cfmTargetCommitmentVal = document.getElementById('cfmTargetCommitment').value.trim();
+
+        if (cfmIsActive && (!cfmIdVal || isNaN(cfmIdVal))) {
+          alert("Harap masukkan ID materi CFM yang valid jika status diaktifkan.");
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Simpan Konfigurasi CFM";
+          return;
+        }
+
+        try {
+          const cfmRef = doc(db, 'config', 'cfm_prep');
+          await setDoc(cfmRef, {
+            activeMateriId: cfmIdVal || null,
+            isActive: cfmIsActive,
+            conceptId: cfmConceptVal,
+            behaviorGap: cfmBehaviorGapVal,
+            whyImportant: cfmWhyImportantVal,
+            thinkingObjective: cfmThinkingObjectiveVal,
+            questions: cfmQuestionsVal,
+            targetCommitment: cfmTargetCommitmentVal,
+            updatedAt: new Date().toISOString(),
+            updatedBy: user.email
+          }, { merge: true });
+          alert("Konfigurasi CFM berhasil disimpan!");
+        } catch (err) {
+          alert("Gagal menyimpan konfigurasi CFM: " + err.message);
+        }
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Simpan Konfigurasi CFM";
+      });
+
+      // Populate fatwa select for game generator
+      const aiFatwaSelect = document.getElementById('aiFatwaId');
+      if (aiFatwaSelect) {
+        aiFatwaSelect.innerHTML = allFatwas.map(f => `<option value="${f.id}">Materi #${f.id} — ${(f.title || f.category || '').substring(0, 50)}...</option>`).join('');
+      }
+
+      // Game Generator button handler
+      const btnGenerate = document.getElementById('btnGenerateGameAI');
+      if (btnGenerate) {
+        btnGenerate.addEventListener('click', async () => {
+          const type = document.getElementById('aiGameType').value;
+          const fatwaId = parseInt(document.getElementById('aiFatwaId').value, 10);
+          const userJob = document.getElementById('aiUserJob').value;
+          const difficulty = document.getElementById('aiDifficulty').value;
+
+          const fatwa = allFatwas.find(f => parseInt(f.id, 10) === fatwaId);
+          if (!fatwa) {
+            alert('Fatwa tidak ditemukan!');
+            return;
+          }
+
+          const rawText = fatwa.fatwa || fatwa.text || '';
+          if (!rawText.trim()) {
+            alert('Teks fatwa kosong! Tidak bisa men-generate.');
+            return;
+          }
+
+          const statusArea = document.getElementById('aiGeneratorStatus');
+          const statusIcon = document.getElementById('aiStatusIcon');
+          const statusText = document.getElementById('aiStatusText');
+          const previewArea = document.getElementById('aiPreviewArea');
+          const progressWrap = document.getElementById('aiProgressBarWrap');
+          const progressFill = document.getElementById('aiProgressBarFill');
+
+          statusArea.style.display = 'block';
+          previewArea.style.display = 'none';
+          progressWrap.style.display = 'block';
+          progressFill.style.width = '10%';
+          btnGenerate.disabled = true;
+
+          statusIcon.textContent = '🤖';
+          statusText.textContent = 'Menghubungi Groq AI untuk men-generate skenario (proses ini membutuhkan waktu 5-15 detik)...';
+
+          try {
+            // 1. Dynamic imports
+            const { GenerationPipeline } = await import('./js/games/services/generation-pipeline.js?v=' + Date.now());
+            const { AssetCatalogService } = await import('./js/games/services/asset-catalog-service.js?v=' + Date.now());
+
+            progressFill.style.width = '40%';
+            
+            // Translate type dari dropdown ke tipe pipeline
+            const assetType = type === 'decision-maker' ? 'decision' : 
+                              (type === 'flow-wisdom' ? 'flow' : 
+                              (type === 'wisdom-match' ? 'memory' : 
+                              (type === 'quiz' ? 'quiz' : type)));
+
+            progressFill.style.width = '75%';
+            statusText.textContent = `Menjalankan Generation Pipeline untuk "${assetType}"...`;
+
+            // 2. Jalankan Pipeline
+            const result = await GenerationPipeline.execute({ 
+              assetType, 
+              fatwa, 
+              options: { role: userJob } 
+            });
+
+            progressFill.style.width = '100%';
+            statusIcon.textContent = '✅';
+            
+            const checksumDisp = result.checksum ? result.checksum.substring(0, 16) : 'N/A';
+            statusText.textContent = `Aset "${assetType}" berhasil dibuat & disimpan! Checksum/ID: ${checksumDisp}...`;
+
+            previewArea.style.display = 'block';
+            previewArea.textContent = JSON.stringify(result, null, 2);
+
+            // Perbarui status katalog secara instan
+            try {
+              await AssetCatalogService.updateAssetStatus(fatwaId, assetType, {
+                status: ASSET_STATUS.READY,
+                version: assetType === 'material-quiz' ? '11.0.0' : '3.0.0'
+              });
+              // Segarkan tabel pending setelah sukses generate
+              if (typeof loadPendingRequests === 'function') loadPendingRequests();
+            } catch (catErr) {
+              console.warn("Gagal memperbarui status katalog:", catErr);
+            }
+
+          } catch (err) {
+            progressFill.style.width = '0%';
+            progressWrap.style.display = 'none';
+            statusIcon.textContent = '❌';
+            statusText.textContent = 'Gagal men-generate aset: ' + err.message;
+            console.error(err);
+          } finally {
+            btnGenerate.disabled = false;
+          }
+        });
+      }
+
+      // Jeda show/hide input custom range materi
+      const batchRangeSelect = document.getElementById('batchFatwasRange');
+      if (batchRangeSelect) {
+        batchRangeSelect.addEventListener('change', () => {
+          const divCustom = document.getElementById('divBatchCustomIds');
+          if (divCustom) {
+            divCustom.style.display = batchRangeSelect.value === 'custom' ? 'block' : 'none';
+          }
+        });
+      }
+
+      // Batch Game Generator button handler
+      const btnStartBatch = document.getElementById('btnStartBatchAI');
+      if (btnStartBatch) {
+        btnStartBatch.addEventListener('click', async () => {
+          // 1. Ambil pilihan user
+          const doDecision = document.getElementById('chkBatchDecision').checked;
+          const doFlow = document.getElementById('chkBatchFlow').checked;
+          const doMatch = document.getElementById('chkBatchMatch').checked;
+          const doQuiz = document.getElementById('chkBatchQuiz').checked;
+          const doMaterialQuiz = document.getElementById('chkBatchMaterialQuiz').checked;
+
+          const range = document.getElementById('batchFatwasRange').value;
+
+          if (!doDecision && !doFlow && !doMatch && !doQuiz && !doMaterialQuiz) {
+            alert('Pilih minimal satu jenis game / kuis!');
+            return;
+          }
+
+          // 2. Tentukan materi fatwa berdasarkan range
+          let fatwasToProcess = [];
+
+          if (range === 'custom') {
+            const customIdsVal = document.getElementById('batchCustomIdsInput').value.trim();
+            if (!customIdsVal) {
+              alert('Harap ketik ID materi kustom terlebih dahulu!');
+              return;
+            }
+
+            if (customIdsVal.includes('-')) {
+              // Format rentang, misal: 786-790
+              const parts = customIdsVal.split('-');
+              const start = parseInt(parts[0].trim(), 10);
+              const end = parseInt(parts[1].trim(), 10);
+              if (!isNaN(start) && !isNaN(end)) {
+                const min = Math.min(start, end);
+                const max = Math.max(start, end);
+                fatwasToProcess = allFatwas.filter(f => {
+                  const id = parseInt(f.id, 10);
+                  return id >= min && id <= max;
+                });
+              }
+            } else {
+              // Format daftar koma, misal: 790,789,788
+              const ids = customIdsVal.split(',').map(s => parseInt(s.trim(), 10)).filter(id => !isNaN(id));
+              fatwasToProcess = allFatwas.filter(f => ids.includes(parseInt(f.id, 10)));
+            }
+          } else {
+            fatwasToProcess = [...allFatwas];
+            fatwasToProcess.sort((a, b) => b.id - a.id); // Urutkan terbaru dahulu
+            if (range === 'recent5') {
+              fatwasToProcess = fatwasToProcess.slice(0, 5);
+            } else if (range === 'recent10') {
+              fatwasToProcess = fatwasToProcess.slice(0, 10);
+            } else if (range === 'recent20') {
+              fatwasToProcess = fatwasToProcess.slice(0, 20);
+            }
+          }
+
+          const totalMaterials = fatwasToProcess.length;
+          if (totalMaterials === 0) {
+            alert('Tidak ada materi fatwa yang cocok dengan kriteria range!');
+            return;
+          }
+
+          // 3. Susun daftar task/antrean game
+          const tasks = [];
+          for (const fatwa of fatwasToProcess) {
+            if (doDecision) {
+              tasks.push({ assetType: 'decision', fatwaId: fatwa.id });
+            }
+            if (doFlow) {
+              tasks.push({ assetType: 'flow', fatwaId: fatwa.id });
+            }
+            if (doMatch) {
+              tasks.push({ assetType: 'memory', fatwaId: fatwa.id });
+            }
+            if (doQuiz) {
+              tasks.push({ assetType: 'quiz', fatwaId: fatwa.id });
+            }
+            if (doMaterialQuiz) {
+              tasks.push({ assetType: 'material-quiz', fatwaId: fatwa.id });
+            }
+          }
+
+          const totalTasks = tasks.length;
+          if (totalTasks === 0) {
+            alert('Daftar antrean kosong!');
+            return;
+          }
+
+          // 4. Setup UI logs
+          const statusArea = document.getElementById('aiGeneratorStatus');
+          const statusIcon = document.getElementById('aiStatusIcon');
+          const statusText = document.getElementById('aiStatusText');
+          const previewArea = document.getElementById('aiPreviewArea');
+          const logArea = document.getElementById('aiLogArea');
+          const progressWrap = document.getElementById('aiProgressBarWrap');
+          const progressFill = document.getElementById('aiProgressBarFill');
+
+          statusArea.style.display = 'block';
+          previewArea.style.display = 'none';
+          logArea.style.display = 'block';
+          progressWrap.style.display = 'block';
+          progressFill.style.width = '0%';
+          btnStartBatch.disabled = true;
+
+          logArea.innerHTML = `<div style="color:var(--text-gold); font-weight:bold; margin-bottom:8px;">🚀 Memulai Batch Generation (${totalTasks} tugas)...</div>`;
+          statusIcon.textContent = '⏳';
+          statusText.textContent = `Sedang memproses Batch (0/${totalTasks} selesai)...`;
+
+          const appendLog = (msg) => {
+            const time = new Date().toLocaleTimeString();
+            logArea.innerHTML += `<div>[${time}] ${msg}</div>`;
+            logArea.scrollTop = logArea.scrollHeight;
+          };
+
+          // 5. Muat ke QueueRunner dan jalankan
+          QueueRunner.clear();
+          QueueRunner.load(tasks);
+
+          let completedCount = 0;
+          let successCount = 0;
+
+          await QueueRunner.start(async (progress) => {
+            if (progress.status === 'processing') {
+              appendLog(`<b>[Antrean: ${progress.queueLength} tersisa]</b> Memulai ${progress.task.assetType} untuk Materi #${progress.task.fatwaId}...`);
+              statusText.textContent = `Sedang memproses Batch (${completedCount}/${totalTasks} selesai)...`;
+            } else if (progress.status === 'success') {
+              successCount++;
+              completedCount++;
+              appendLog(`<span style="color:#34d399;">✅ Sukses: #${progress.task.fatwaId} (${progress.task.assetType}) tersimpan.</span>`);
+              
+              const pct = Math.round((completedCount / totalTasks) * 100);
+              progressFill.style.width = `${pct}%`;
+            } else if (progress.status === 'retrying') {
+              appendLog(`<span style="color:#fbbf24;">⚠️ Gagal sementara: ${progress.error}. Mencoba kembali...</span>`);
+            } else if (progress.status === 'failed') {
+              completedCount++;
+              appendLog(`<span style="color:#f87171;">❌ Gagal permanen: #${progress.task.fatwaId} (${progress.task.assetType}) - ${progress.error}</span>`);
+              
+              const pct = Math.round((completedCount / totalTasks) * 100);
+              progressFill.style.width = `${pct}%`;
+            } else if (progress.status === 'idle') {
+              statusIcon.textContent = '🏁';
+              statusText.textContent = `Batch selesai! ${successCount} sukses, ${totalTasks - successCount} gagal dari total ${totalTasks} tugas.`;
+              appendLog(`<div style="color:var(--emerald-400); font-weight:bold; margin-top:8px;">🏁 Selesai! ${successCount} game/kuis berhasil di-generate.</div>`);
+              btnStartBatch.disabled = false;
+            }
+          });
+        });
+      }
+
+      // LOAD PENDING REQUESTS LOGIC
+      const refreshPendingBtn = document.getElementById('btnRefreshPending');
+      if (refreshPendingBtn) {
+        refreshPendingBtn.addEventListener('click', loadPendingRequests);
+      }
+      
+      const btnLoadPending = document.getElementById('btnLoadPendingToBatch');
+      if (btnLoadPending) {
+        btnLoadPending.addEventListener('click', async () => {
+          try {
+            const pendingList = await AssetCatalogService.getPending();
+            if (pendingList.length === 0) return;
+            
+            const ids = [...new Set(pendingList.map(p => p.fatwaId))];
+            
+            document.getElementById('batchFatwasRange').value = 'custom';
+            document.getElementById('divBatchCustomIds').style.display = 'block';
+            document.getElementById('batchCustomIdsInput').value = ids.join(',');
+            
+            document.getElementById('chkBatchDecision').checked = pendingList.some(p => p.assetType === 'decision');
+            document.getElementById('chkBatchFlow').checked = pendingList.some(p => p.assetType === 'flow');
+            document.getElementById('chkBatchMatch').checked = pendingList.some(p => p.assetType === 'memory');
+            document.getElementById('chkBatchQuiz').checked = pendingList.some(p => p.assetType === 'quiz');
+            document.getElementById('chkBatchMaterialQuiz').checked = pendingList.some(p => p.assetType === 'material-quiz');
+            
+            document.getElementById('panelSingleGenerate').style.display = 'none';
+            document.getElementById('panelBatchGenerate').style.display = 'block';
+            document.getElementById('btnModeBatch').classList.add('active');
+            document.getElementById('btnModeSingle').classList.remove('active');
+            
+            document.querySelector('.admin-card').scrollIntoView({ behavior: 'smooth' });
+          } catch (err) {
+            alert("Gagal memuat pending requests: " + err.message);
+          }
+        });
+      }
+      
+      // Event listener untuk tombol Scan Pending
+      const btnLoadPendingToBatch = document.getElementById('btnLoadPendingToBatch');
+      if (btnLoadPendingToBatch) {
+        btnLoadPendingToBatch.addEventListener('click', async () => {
+          try {
+            const pendingList = await AssetCatalogService.getPending();
+            if (pendingList.length === 0) {
+              alert('Tidak ada materi pending untuk di-scan.');
+              return;
+            }
+            
+            // Masukkan ID ke input batch
+            const ids = [...new Set(pendingList.map(p => p.fatwaId))];
+            document.getElementById('batchCustomIdsInput').value = ids.join(',');
+            document.getElementById('batchFatwasRange').value = 'custom';
+            
+            // Trigger range change display
+            const divCustom = document.getElementById('divBatchCustomIds');
+            if (divCustom) divCustom.style.display = 'block';
+            
+            // Check tipe game yang diminta
+            document.getElementById('chkBatchDecision').checked = pendingList.some(p => p.assetType === 'decision');
+            document.getElementById('chkBatchFlow').checked = pendingList.some(p => p.assetType === 'flow');
+            document.getElementById('chkBatchMatch').checked = pendingList.some(p => p.assetType === 'memory');
+            document.getElementById('chkBatchQuiz').checked = pendingList.some(p => p.assetType === 'quiz');
+            document.getElementById('chkBatchMaterialQuiz').checked = pendingList.some(p => p.assetType === 'material-quiz');
+            
+            // Pindah ke view batch form
+            document.getElementById('panelSingleGenerate').style.display = 'none';
+            document.getElementById('panelBatchGenerate').style.display = 'block';
+            document.getElementById('btnModeBatch').classList.add('active');
+            document.getElementById('btnModeSingle').classList.remove('active');
+            
+            document.querySelector('#panelBatchGenerate').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // Tampilkan alert kecil sukses
+            showAdminToast({
+              icon: '🔍',
+              title: 'Scan Selesai!',
+              msg: `${ids.length} materi dimasukkan ke parameter Batch Generator.`
+            });
+          } catch (err) {
+            alert("Gagal melakukan scan: " + err.message);
+          }
+        });
+      }
+      
+      const btnProcessPendingNow = document.getElementById('btnProcessPendingNow');
+      if (btnProcessPendingNow) {
+        btnProcessPendingNow.addEventListener('click', async () => {
+          try {
+            const pendingList = await AssetCatalogService.getPending();
+            if (pendingList.length === 0) return;
+            
+            const tasks = pendingList.map(p => ({
+              assetType: p.assetType,
+              fatwaId: p.fatwaId
+            }));
+            
+            const btnStartBatch = document.getElementById('btnStartBatchAI');
+            if (btnStartBatch) {
+              const statusArea = document.getElementById('aiGeneratorStatus');
+              const statusIcon = document.getElementById('aiStatusIcon');
+              const statusText = document.getElementById('aiStatusText');
+              const logArea = document.getElementById('aiLogArea');
+              const progressWrap = document.getElementById('aiProgressBarWrap');
+              const progressFill = document.getElementById('aiProgressBarFill');
+              
+              // Widget Progress & Worker Elements
+              const qProgressWrap = document.getElementById('queueProgressWrap');
+              const qProgressText = document.getElementById('queueProgressText');
+              const qProgressFill = document.getElementById('queueProgressFill');
+              
+              const wIndicator = document.getElementById('workerIndicator');
+              const wState = document.getElementById('workerState');
+              const wAsset = document.getElementById('workerAsset');
+              const wFatwa = document.getElementById('workerFatwa');
+              const wElapsed = document.getElementById('workerElapsed');
+              const wRetry = document.getElementById('workerRetry');
+              
+              statusArea.style.display = 'block';
+              logArea.style.display = 'block';
+              progressWrap.style.display = 'block';
+              progressFill.style.width = '0%';
+              btnStartBatch.disabled = true;
+              btnProcessPendingNow.disabled = true;
+              
+              // Show Queue Progress Widget
+              if (qProgressWrap) {
+                qProgressWrap.style.display = 'block';
+                qProgressText.textContent = `0 / ${tasks.length}`;
+                qProgressFill.style.width = '0%';
+              }
+              
+              // Set active worker state
+              if (wIndicator) wIndicator.style.background = '#3b82f6';
+              if (wState) wState.textContent = 'RUNNING';
+              
+              logArea.innerHTML = `<div style="color:var(--text-gold); font-weight:bold; margin-bottom:8px;">🚀 Memproses ${tasks.length} permintaan tertunda secara langsung...</div>`;
+              statusIcon.textContent = '⏳';
+              statusText.textContent = `Sedang memproses antrean pending...`;
+              
+              const appendLog = (msg) => {
+                const time = new Date().toLocaleTimeString();
+                logArea.innerHTML += `<div>[${time}] ${msg}</div>`;
+                logArea.scrollTop = logArea.scrollHeight;
+              };
+              
+              QueueRunner.clear();
+              QueueRunner.load(tasks);
+              
+              let completedCount = 0;
+              let successCount = 0;
+              let elapsedSeconds = 0;
+              let timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                if (wElapsed) wElapsed.textContent = `${elapsedSeconds}s`;
+              }, 1000);
+              
+              await QueueRunner.start(async (progress) => {
+                if (progress.status === 'processing') {
+                  const retryVal = progress.task.retry || 0;
+                  appendLog(`<b>[Pending Queue: ${progress.queueLength} left]</b> Memproses ${progress.task.assetType} #${progress.task.fatwaId}...`);
+                  
+                  // Update worker monitor
+                  if (wAsset) wAsset.textContent = progress.task.assetType.toUpperCase();
+                  if (wFatwa) wFatwa.textContent = `#${progress.task.fatwaId}`;
+                  if (wRetry) wRetry.textContent = `${retryVal}/3`;
+                } else if (progress.status === 'retrying') {
+                  const retryVal = progress.task.retry || 0;
+                  appendLog(`<span style="color:#fbbf24;">⚠️ Retry (${retryVal}/3): #${progress.task.fatwaId} (${progress.task.assetType}) - ${progress.error}</span>`);
+                  if (wRetry) wRetry.textContent = `${retryVal}/3`;
+                } else if (progress.status === 'success') {
+                  successCount++;
+                  completedCount++;
+                  appendLog(`<span style="color:#34d399;">✅ Sukses: #${progress.task.fatwaId} (${progress.task.assetType}) siap.</span>`);
+                  
+                  const percent = Math.round((completedCount / tasks.length) * 100);
+                  progressFill.style.width = `${percent}%`;
+                  if (qProgressFill) qProgressFill.style.width = `${percent}%`;
+                  if (qProgressText) qProgressText.textContent = `${completedCount} / ${tasks.length}`;
+                } else if (progress.status === 'failed') {
+                  completedCount++;
+                  appendLog(`<span style="color:#f87171;">❌ Gagal: #${progress.task.fatwaId} (${progress.task.assetType}) - ${progress.error}</span>`);
+                  
+                  const percent = Math.round((completedCount / tasks.length) * 100);
+                  progressFill.style.width = `${percent}%`;
+                  if (qProgressFill) qProgressFill.style.width = `${percent}%`;
+                  if (qProgressText) qProgressText.textContent = `${completedCount} / ${tasks.length}`;
+                } else if (progress.status === 'idle') {
+                  clearInterval(timerInterval);
+                  statusIcon.textContent = '🏁';
+                  statusText.textContent = `Proses pending selesai! ${successCount} sukses, ${tasks.length - successCount} gagal.`;
+                  appendLog(`<div style="color:var(--emerald-400); font-weight:bold; margin-top:8px;">🏁 Selesai!</div>`);
+                  
+                  btnStartBatch.disabled = false;
+                  btnProcessPendingNow.disabled = false;
+                  
+                  // Reset worker stats
+                  if (wIndicator) wIndicator.style.background = '#10b981'; // Green for success finish
+                  if (wState) wState.textContent = 'IDLE';
+                  if (wAsset) wAsset.textContent = 'Tidak Ada';
+                  if (wFatwa) wFatwa.textContent = 'N/A';
+                  if (wRetry) wRetry.textContent = '0/3';
+                  
+                  setTimeout(() => {
+                    if (qProgressWrap) qProgressWrap.style.display = 'none';
+                  }, 5000);
+                  
+                  loadPendingRequests();
+                }
+              });
+            }
+          } catch (err) {
+            alert("Gagal memproses pending requests: " + err.message);
+          }
+        });
+      }
+
+      // Helper untuk menampilkan error detail modal
+      window.showErrorDetail = function(errorMessage) {
+        const modal = document.getElementById('errorDetailModal');
+        const pre = document.getElementById('errorDetailPre');
+        if (modal && pre) {
+          pre.textContent = errorMessage;
+          modal.style.display = 'flex';
+        }
+      };
+
+      async function loadPendingRequests() {
+        const tbody = document.getElementById('pendingRequestsTableBody');
+        const loadBtn = document.getElementById('btnLoadPendingToBatch');
+        const processBtn = document.getElementById('btnProcessPendingNow');
+        
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">⏳ Memuat daftar permintaan dari Firestore...</td></tr>`;
+        
+        try {
+          const pendingList = await AssetCatalogService.getPending();
+          
+          // Hitung metrik dari Firestore
+          let countPending = 0;
+          let countProcessing = 0;
+          let countFailed = 0;
+          let countInvalid = 0;
+          
+          pendingList.forEach(task => {
+            if (task.status === 'processing') countProcessing++;
+            else if (task.status === 'failed') countFailed++;
+            else if (task.status === 'invalid') countInvalid++;
+            else countPending++; // default to pending
+          });
+          
+          // Update visual metrics
+          document.getElementById('statPending').textContent = countPending;
+          document.getElementById('statProcessing').textContent = countProcessing;
+          document.getElementById('statFailed').textContent = countFailed;
+          document.getElementById('statInvalid').textContent = countInvalid;
+          
+          // Dapatkan hitungan READY (dari docs yang tidak di getPending karena statusnya sudah ready)
+          // Membaca koleksi katalog untuk total metrik
+          try {
+            const allCatalogs = await AssetCatalogService.getAllCatalogs();
+            let countReady = 0;
+            Object.values(allCatalogs).forEach(catalog => {
+              const assets = catalog.assets || {};
+              Object.values(assets).forEach(info => {
+                if (info && info.status === 'ready') countReady++;
+              });
+            });
+            document.getElementById('statReady').textContent = countReady;
+          } catch (_) {}
+
+          if (pendingList.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--emerald-400); padding: 20px; font-weight: bold;">✅ Tidak ada permintaan tertunda dari pemain!</td></tr>`;
+            loadBtn.disabled = true;
+            processBtn.disabled = true;
+            return;
+          }
+          
+          loadBtn.disabled = false;
+          processBtn.disabled = false;
+          
+          let rowsHtml = '';
+          for (const task of pendingList) {
+            const fatwa = allFatwas.find(f => String(f.id) === String(task.fatwaId)) || {};
+            const titleDisp = fatwa.title || fatwa.category || 'Materi';
+            
+            const assetTypeLabel = task.assetType === 'decision' ? '⚖️ Decision' :
+                                   (task.assetType === 'flow' ? '🌊 Flow' :
+                                   (task.assetType === 'memory' ? '🧩 Match' :
+                                   (task.assetType === 'quiz' ? '📝 Kuis Hikmah' : '📖 Kuis Materi')));
+                                   
+            const timeStr = task.requestedAt || task.updatedAt;
+            const updatedAtStr = timeStr ? new Date(timeStr).toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : 'N/A';
+            
+            let statusBadge = '';
+            let rowBg = '';
+            let actionBtn = '';
+            
+            if (task.status === 'failed') {
+              rowBg = 'background: rgba(239,68,68,0.03);';
+              const cleanErr = (task.lastError || 'Unknown Error').replace(/"/g, '&quot;');
+              statusBadge = `<span style="color: #f87171; font-weight: bold; cursor: pointer; border-bottom: 1px dashed #f87171;" onclick="showErrorDetail('${cleanErr}')">❌ GAGAL</span>`;
+              actionBtn = `
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-retry-failed" data-id="${task.fatwaId}" data-type="${task.assetType}" style="padding: 2px 8px; font-size: 0.72rem; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #f87171; border-radius: 4px; cursor: pointer;">🔄 Coba Lagi</button>
+                  <button class="btn" style="padding: 2px 6px; font-size: 0.72rem; background: #334155; color: #cbd5e1; border: none; border-radius: 4px; cursor: pointer;" onclick="showErrorDetail('${cleanErr}')">Detail</button>
+                </div>
+              `;
+            } else if (task.status === 'invalid') {
+              rowBg = 'background: rgba(244,63,94,0.03);';
+              const cleanErr = (task.lastError || 'Validation Error').replace(/"/g, '&quot;');
+              statusBadge = `<span style="color: #f43f5e; font-weight: bold; cursor: pointer; border-bottom: 1px dashed #f43f5e;" onclick="showErrorDetail('${cleanErr}')">⚠️ INVALID</span>`;
+              actionBtn = `
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-retry-failed" data-id="${task.fatwaId}" data-type="${task.assetType}" style="padding: 2px 8px; font-size: 0.72rem; background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.4); color: #f43f5e; border-radius: 4px; cursor: pointer;">🔄 Coba Lagi</button>
+                  <button class="btn" style="padding: 2px 6px; font-size: 0.72rem; background: #334155; color: #cbd5e1; border: none; border-radius: 4px; cursor: pointer;" onclick="showErrorDetail('${cleanErr}')">Detail</button>
+                </div>
+              `;
+            } else if (task.status === 'processing') {
+              rowBg = 'background: rgba(59,130,246,0.03);';
+              statusBadge = `<span style="color: #3b82f6; font-weight: bold; animation: pulse 1.5s infinite;">⚙️ RUNNING</span>`;
+              actionBtn = `<span style="color: var(--text-muted); font-size: 0.75rem;">Diproses...</span>`;
+            } else {
+              statusBadge = `<span style="color: #fbbf24; font-weight: bold;">⏳ PENDING</span>`;
+              actionBtn = `<button class="btn btn-secondary btn-process-single" data-id="${task.fatwaId}" data-type="${task.assetType}" style="padding: 2px 8px; font-size: 0.75rem;">Proses</button>`;
+            }
+            
+            rowsHtml += `
+              <tr style="${rowBg}">
+                <td style="padding: 10px;"><b>#${task.fatwaId}</b></td>
+                <td style="padding: 10px;">${titleDisp}</td>
+                <td style="padding: 10px;"><span class="badge" style="background: rgba(255,255,255,0.05); color: var(--text-gold); font-size: 0.78rem; padding: 2px 6px; border-radius: 4px;">${assetTypeLabel}</span></td>
+                <td style="padding: 10px;">${statusBadge}</td>
+                <td style="padding: 10px; font-size: 0.8rem; color: var(--text-muted);">${updatedAtStr}</td>
+                <td style="padding: 10px;">${actionBtn}</td>
+              </tr>
+            `;
+          }
+          tbody.innerHTML = rowsHtml;
+          
+          tbody.querySelectorAll('.btn-process-single').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const fid = btn.getAttribute('data-id');
+              const atype = btn.getAttribute('data-type');
+              
+              const gameTypeMap = {
+                'decision': 'decision-maker',
+                'flow': 'flow-wisdom',
+                'memory': 'wisdom-match',
+                'quiz': 'quiz',
+                'material-quiz': 'material-quiz'
+              };
+              document.getElementById('aiGameType').value = gameTypeMap[atype] || atype;
+              
+              // Pastikan dropdown aiFatwaId punya nilai yg cocok
+              const aiFatwaSelect = document.getElementById('aiFatwaId');
+              if (aiFatwaSelect) {
+                const option = aiFatwaSelect.querySelector(`option[value="${fid}"]`);
+                if (option) {
+                  aiFatwaSelect.value = fid;
+                } else {
+                  // Tambahkan opsi jika belum ada
+                  const newOpt = document.createElement('option');
+                  newOpt.value = fid;
+                  newOpt.textContent = `Materi #${fid}`;
+                  aiFatwaSelect.appendChild(newOpt);
+                  aiFatwaSelect.value = fid;
+                }
+              }
+              
+              document.getElementById('panelSingleGenerate').style.display = 'block';
+              document.getElementById('panelBatchGenerate').style.display = 'none';
+              document.getElementById('btnModeSingle').classList.add('active');
+              document.getElementById('btnModeBatch').classList.remove('active');
+              
+              // Scroll ke AI Generator card (bukan card pertama)
+              const generatorCard = document.querySelector('#panelSingleGenerate')?.closest('.admin-card');
+              if (generatorCard) {
+                generatorCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            });
+          });
+
+          // Tombol "Coba Lagi" untuk item yang GAGAL / INVALID
+          tbody.querySelectorAll('.btn-retry-failed').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const fid = btn.getAttribute('data-id');
+              const atype = btn.getAttribute('data-type');
+
+              btn.disabled = true;
+              btn.textContent = '⏳ Mereset...';
+
+              // Reset status failed → pending di Firestore
+              await AssetCatalogService.resetFailedToRetry(fid, atype);
+
+              // Buka single generator & pilih materi yang sama
+              const gameTypeMap = {
+                'decision': 'decision-maker',
+                'flow': 'flow-wisdom',
+                'memory': 'wisdom-match',
+                'quiz': 'quiz',
+                'material-quiz': 'material-quiz'
+              };
+              document.getElementById('aiGameType').value = gameTypeMap[atype] || atype;
+
+              const aiFatwaSelect = document.getElementById('aiFatwaId');
+              if (aiFatwaSelect) {
+                const option = aiFatwaSelect.querySelector(`option[value="${fid}"]`);
+                if (option) {
+                  aiFatwaSelect.value = fid;
+                } else {
+                  const newOpt = document.createElement('option');
+                  newOpt.value = fid;
+                  newOpt.textContent = `Materi #${fid}`;
+                  aiFatwaSelect.appendChild(newOpt);
+                  aiFatwaSelect.value = fid;
+                }
+              }
+
+              document.getElementById('panelSingleGenerate').style.display = 'block';
+              document.getElementById('panelBatchGenerate').style.display = 'none';
+              document.getElementById('btnModeSingle').classList.add('active');
+              document.getElementById('btnModeBatch').classList.remove('active');
+
+              const generatorCard = document.querySelector('#panelSingleGenerate')?.closest('.admin-card');
+              if (generatorCard) {
+                generatorCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+
+              // Refresh tabel pending
+              loadPendingRequests();
+            });
+          });
+          
+        } catch (err) {
+          console.error("Gagal memuat pending requests:", err);
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #ef4444; padding: 20px;">❌ Gagal mengambil data: ${err.message}</td></tr>`;
+        }
+      }
+
+      // Realtime listener untuk pending requests (onSnapshot)
+      // Menggantikan setTimeout one-shot dengan listener persisten Firestore
+      {
+        const { collection: fsCollection, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+        const { db: fsDb } = await import('./js/firebase-config.js?v=' + Date.now());
+        
+        let prevPendingCount = 0;
+        let firstLoad = true;
+        
+        // Helper: update badge count
+        function updatePendingBadge(count) {
+          const badge = document.getElementById('pendingBadge');
+          if (!badge) return;
+          if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = 'inline-flex';
+          } else {
+            badge.style.display = 'none';
+          }
+        }
+        
+        // Helper: show toast notification
+        function showAdminToast({ icon, title, msg, onClick }) {
+          let container = document.getElementById('adminToastContainer');
+          if (!container) {
+            container = document.createElement('div');
+            container.id = 'adminToastContainer';
+            document.body.appendChild(container);
+          }
+          const toast = document.createElement('div');
+          toast.className = 'admin-toast';
+          toast.innerHTML = `
+            <div class="toast-icon">${icon}</div>
+            <div>
+              <div class="toast-title">${title}</div>
+              <div class="toast-msg">${msg}</div>
+            </div>
+          `;
+          toast.addEventListener('click', () => {
+            toast.remove();
+            if (typeof onClick === 'function') onClick();
+          });
+          container.appendChild(toast);
+          setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.4s'; setTimeout(() => toast.remove(), 400); }, 7000);
+        }
+        
+        // Mulai onSnapshot listener
+        if (fsDb) {
+          const colRef = fsCollection(fsDb, 'asset_catalog');
+          onSnapshot(colRef, (snapshot) => {
+            // Hitung pending dari snapshot terbaru
+            let pendingCount = 0;
+            const pendingItems = [];
+            
+            snapshot.forEach(docSnap => {
+              const data = docSnap.data();
+              const assets = { ...(data.assets || {}) };
+              // Normalisasi flat keys
+              for (const [key, value] of Object.entries(data)) {
+                if (key.startsWith('assets.') && !assets[key.split('.')[1]]) {
+                  assets[key.split('.')[1]] = value;
+                }
+              }
+              for (const [assetType, info] of Object.entries(assets)) {
+                if (info && info.status === 'pending') {
+                  pendingCount++;
+                  pendingItems.push({ fatwaId: docSnap.id, assetType });
+                }
+              }
+            });
+            
+            updatePendingBadge(pendingCount);
+            
+            // Tampilkan toast hanya jika ada request BARU (bukan load perdana)
+            if (!firstLoad && pendingCount > prevPendingCount) {
+              const newCount = pendingCount - prevPendingCount;
+              showAdminToast({
+                icon: '📥',
+                title: `${newCount} Permintaan Kuis Baru Masuk!`,
+                msg: `Pemain meminta pembuatan kuis untuk ${newCount} materi. Klik untuk melihat.`,
+                onClick: () => {
+                  // Pindah ke tab AI Generator
+                  document.getElementById('tabBtnGamesAI')?.click();
+                  // Scroll ke card pending
+                  setTimeout(() => {
+                    document.getElementById('cardPendingRequests')?.scrollIntoView({ behavior: 'smooth' });
+                    loadPendingRequests();
+                  }, 300);
+                }
+              });
+            }
+            
+            prevPendingCount = pendingCount;
+            firstLoad = false;
+            
+            // Refresh tampilan tabel jika card pending sedang terbuka
+            const cardVisible = document.getElementById('cardPendingRequests')?.offsetParent !== null;
+            if (cardVisible && !firstLoad) loadPendingRequests();
+          }, (err) => {
+            console.warn('[AdminNotif] onSnapshot error:', err);
+            // Fallback ke manual load
+            setTimeout(loadPendingRequests, 1000);
+          });
+        } else {
+          setTimeout(loadPendingRequests, 1000);
+        }
+      }
+
+      // User search filtering
+      document.getElementById('userSearchInput').addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        renderFilteredUsers(query);
+      });
+    });
+
+    // Materials ID Lookup helper
+    function setupLookup(inputId, lookupSpanId) {
+      const input = document.getElementById(inputId);
+      const span = document.getElementById(lookupSpanId);
+      input.addEventListener('input', () => {
+        const val = input.value.trim();
+        if (!val) {
+          span.textContent = '';
+          return;
+        }
+        const fatwa = allFatwas.find(f => String(f.id) === val);
+        if (fatwa && fatwa.fatwa) {
+          const firstLine = fatwa.fatwa.trim().split('\n')[0].replace(/[\*\_~#`]/g, '').trim();
+          span.textContent = `✓ ${firstLine.substring(0, 40)}...`;
+          span.style.color = 'var(--emerald-400)';
+        } else {
+          span.textContent = '❌ ID Materi tidak ditemukan.';
+          span.style.color = '#ef4444';
+        }
+      });
+    }
+
+    async function loadSummaryStats() {
+      // Regional lock: Admin BKMZ hanya boleh melihat analitik BKMZ-nya sendiri
+      let allowedEmails = null;
+      const adminBkmzId = user?.dbData?.bkmzId || user?.dbData?.asalBkmz;
+      if (adminBkmzId && user?.dbData?.roleId === 'admin_bkmz') {
+        // Ambil semua users di BKMZ ini, buat Set of email untuk filter analytics
+        const { MasterDataService } = await import('./js/master-data.js?v=16.0');
+        const allUsers = (usersDataCache?.users) || [];
+        const bkmzEmails = new Set(allUsers
+          .filter(u => (u.bkmzId || u.asalBkmz) === adminBkmzId)
+          .map(u => u.email?.toLowerCase())
+          .filter(Boolean)
+        );
+        if (bkmzEmails.size > 0) allowedEmails = bkmzEmails;
+      }
+      const stats = await getAdminStats(allowedEmails);
+
+      // Populate KPIs
+      if (stats.kpis) {
+        document.getElementById('kpiTotalRefleksi').textContent = stats.kpis.totalReflections;
+        document.getElementById('kpiSudahFollowUp').textContent = stats.kpis.sudahFollowUp;
+        document.getElementById('kpiBelumFollowUp').textContent = stats.kpis.belumFollowUp;
+        document.getElementById('kpiFollowUpRate').textContent = `${stats.kpis.followUpRate}%`;
+        document.getElementById('kpiSuccessRate').textContent = `${stats.kpis.successRate}%`;
+        document.getElementById('kpiEstimatedPeopleHelped').textContent = stats.kpis.estimatedPeopleHelped;
+      }
+
+      // Rec theme & reason
+      document.getElementById('recThemeDisplay').textContent = stats.recommendedTheme;
+      document.getElementById('recReasonDisplay').textContent = stats.recommendedReason;
+
+      // Render Difficulty Table (Failure Analytics)
+      const difficultyTableBody = document.getElementById('difficultyTableBody');
+      if (!stats.performanceList || stats.performanceList.length === 0) {
+        difficultyTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Belum ada data evaluasi tindakan nyata.</td></tr>';
+      } else {
+        difficultyTableBody.innerHTML = stats.performanceList.map(p => `
+          <tr>
+            <td><strong>${p.conceptTitle}</strong></td>
+            <td style="text-align: center; color: var(--emerald-400); font-weight: 600;">${p.completed}</td>
+            <td style="text-align: center; color: var(--gold-400); font-weight: 600;">${p.failed}</td>
+            <td style="text-align: center;">${p.total}</td>
+            <td style="text-align: center; font-weight: 800; color: #f87171;">${p.failureRate}%</td>
+          </tr>
+        `).join('');
+      }
+
+      // Render Behavior Gap Heatmap
+      const gapContainer = document.getElementById('gapHeatmapContainer');
+      if (stats.topGaps.length === 0) {
+        gapContainer.innerHTML = '<div class="empty-ref">Belum ada data refleksi behavior gap.</div>';
+      } else {
+        const maxVal = stats.topGaps[0].count;
+        gapContainer.innerHTML = stats.topGaps.map(g => {
+          const pct = maxVal > 0 ? (g.count / maxVal) * 100 : 0;
+          return `
+            <div class="heatmap-row">
+              <div class="heatmap-label" title="${g.title}">${g.title}</div>
+              <div class="heatmap-bar-wrap">
+                <div class="heatmap-bar" style="width: ${pct}%"></div>
+              </div>
+              <div class="heatmap-count">${g.count}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Completed Perubahan (Top Perubahan Nyata - Poin Perkembangan)
+      const perubahanContainer = document.getElementById('perubahanHeatmapContainer');
+      if (stats.topPerubahan.length === 0) {
+        perubahanContainer.innerHTML = '<div class="empty-ref">Belum ada komitmen perubahan yang terlaksana.</div>';
+      } else {
+        const maxVal = stats.topPerubahan[0].count;
+        perubahanContainer.innerHTML = stats.topPerubahan.map(g => {
+          const pct = maxVal > 0 ? (g.count / maxVal) * 100 : 0;
+          return `
+            <div class="heatmap-row">
+              <div class="heatmap-label" title="${g.title}">${g.title}</div>
+              <div class="heatmap-bar-wrap">
+                <div class="heatmap-bar" style="width: ${pct}%; background: linear-gradient(90deg, var(--emerald-800), var(--emerald-300));"></div>
+              </div>
+              <div class="heatmap-count">${g.count} Poin</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Top Commitments Table
+      const commitmentsTableBody = document.getElementById('topCommitmentsTableBody');
+      if (!stats.topCommitments || stats.topCommitments.length === 0) {
+        commitmentsTableBody.innerHTML = '<tr><td colspan="2" style="text-align: center; color: var(--text-muted);">Belum ada data komitmen tindakan nyata.</td></tr>';
+      } else {
+        commitmentsTableBody.innerHTML = stats.topCommitments.map(c => `
+          <tr>
+            <td><span style="font-weight: 600; color: var(--text-primary);">"${c.text}"</span></td>
+            <td style="color: var(--emerald-400); font-weight: 700;">${c.count} pengurus</td>
+          </tr>
+        `).join('');
+      }
+
+      // Render Impactful Materials Table
+      const tableBody = document.getElementById('impactfulMaterialsTableBody');
+      if (stats.impactfulMaterials.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Belum ada data dampak materi.</td></tr>';
+      } else {
+        tableBody.innerHTML = stats.impactfulMaterials.slice(0, 10).map(m => `
+          <tr>
+            <td><strong>#${m.fatwaId}</strong></td>
+            <td>${m.title}</td>
+            <td style="color: var(--emerald-400); font-weight: 700;">${m.highImpactCount}</td>
+            <td>${m.totalCount}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Render Favorite Insights Table
+      const insightsTableBody = document.getElementById('insightsTableBody');
+      if (!stats.topInsights || stats.topInsights.length === 0) {
+        insightsTableBody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Belum ada data insight yang membekas.</td></tr>';
+      } else {
+        insightsTableBody.innerHTML = stats.topInsights.map(i => `
+          <tr>
+            <td><strong>${i.userName}</strong></td>
+            <td><span style="font-size: 0.8rem; color: var(--text-gold); font-weight: 600;">${i.materiTitle}</span></td>
+            <td style="font-style: italic; color: var(--text-primary);">"${i.favoriteInsight}"</td>
+          </tr>
+        `).join('');
+      }
+
+      // Render Stories Table
+      const storiesTableBody = document.getElementById('storiesTableBody');
+      if (!stats.topStories || stats.topStories.length === 0) {
+        storiesTableBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Belum ada kisah perubahan nyata.</td></tr>';
+      } else {
+        const changeLevelLabels = {
+          1: "Lebih Sadar",
+          2: "Mulai Mencoba",
+          3: "Kebiasaan Kecil",
+          4: "Konsisten"
+        };
+        storiesTableBody.innerHTML = stats.topStories.map(s => `
+          <tr>
+            <td><strong>${s.userName}</strong></td>
+            <td><span class="badge badge-emerald">${s.conceptTitle}</span></td>
+            <td style="font-style: italic; line-height: 1.4; color: var(--text-primary);">"${s.changeStory}"</td>
+            <td style="text-align: center;"><span class="badge badge-muted">${changeLevelLabels[s.changeLevel] || 'Terlaksana'}</span></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    async function loadPengurusTable() {
+      if (usersDataCache) return; // cache loaded once to save reads
+
+      const tableBody = document.getElementById('userProgressTableBody');
+      try {
+        usersDataCache = await getAllUsersProgress();
+
+        // Populate BKMZ filter dynamically
+        const bkmzFilter = document.getElementById('bkmzFilter');
+        const bkmzSet = new Set();
+        usersDataCache.users.forEach(u => {
+          if (u.asalBkmz) bkmzSet.add(u.asalBkmz.trim());
+        });
+
+        // Clear all except first
+        bkmzFilter.innerHTML = '<option value="">Semua BKMZ</option>';
+        [...bkmzSet].sort().forEach(bkmz => {
+          const opt = document.createElement('option');
+          opt.value = bkmz;
+          opt.textContent = bkmz;
+          bkmzFilter.appendChild(opt);
+        });
+
+        // Auto-lock BKMZ filter based on current logged in admin's asalBkmz
+        const adminBkmz = user?.dbData?.asalBkmz;
+        if (adminBkmz) {
+          bkmzFilter.value = adminBkmz;
+          bkmzFilter.disabled = true;
+        }
+
+        // Add event listeners for role and BKMZ filters
+        document.getElementById('roleFilter').addEventListener('change', () => {
+          renderFilteredUsers(document.getElementById('userSearchInput').value.toLowerCase().trim());
+        });
+        bkmzFilter.addEventListener('change', () => {
+          renderFilteredUsers(document.getElementById('userSearchInput').value.toLowerCase().trim());
+        });
+
+        renderFilteredUsers('');
+      } catch (e) {
+        console.error(e);
+        tableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color:#ef4444;">Gagal memuat: ${e.message}</td></tr>`;
+      }
+    }
+
+    function renderFilteredUsers(filterText) {
+      const tableBody = document.getElementById('userProgressTableBody');
+      if (!usersDataCache) return;
+
+      const { users, reflectionsByUser, progressByUser, scoresByUser } = usersDataCache;
+      const totalFatwasCount = allFatwas.length || 790;
+
+      const selectedRole = document.getElementById('roleFilter').value;
+      const selectedBkmz = document.getElementById('bkmzFilter').value;
+
+      const filtered = users.filter(u => {
+        // Search text filter
+        const name = (u.name || '').toLowerCase();
+        const email = (u.email || '').toLowerCase();
+        const textMatch = name.includes(filterText) || email.includes(filterText);
+        if (!textMatch) return false;
+
+        // Role filter
+        if (selectedRole && (u.role || '').toLowerCase() !== selectedRole.toLowerCase()) {
+          return false;
+        }
+
+        // BKMZ filter
+        if (selectedBkmz && (u.asalBkmz || '').toLowerCase() !== selectedBkmz.toLowerCase()) {
+          return false;
+        }
+
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Tidak ada pengurus yang cocok.</td></tr>';
+        return;
+      }
+
+      tableBody.innerHTML = filtered.map(u => {
+        const emailKey = u.email.toLowerCase();
+        const userReflections = reflectionsByUser[emailKey] || [];
+        const userProgress = progressByUser[emailKey] || [];
+        const userUid = u.uid;
+        const userScores = userUid ? (scoresByUser[userUid] || []) : [];
+
+        // Count unique reads
+        const readCount = userProgress.filter(p => p.hasRead).length;
+        const readPct = Math.round((readCount / totalFatwasCount) * 100);
+
+        // Count unique scores/quizzes
+        const distinctQuizzes = new Set(userScores.map(s => s.fatwaId));
+        const quizCount = distinctQuizzes.size;
+        const quizPct = Math.round((quizCount / totalFatwasCount) * 100);
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight: 700; color: var(--text-primary);">${u.name || 'User Tanpa Nama'}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${u.email}</div>
+            </td>
+            <td>
+              <div style="font-weight: 700; color: var(--text-gold); text-transform: capitalize;">${u.role || 'pengurus'}</div>
+              <div style="font-size: 0.8rem; color: var(--text-secondary);">${u.job || '—'}</div>
+            </td>
+            <td><span class="badge badge-muted">${u.asalMz || '—'}</span></td>
+            <td><span class="badge badge-emerald">${u.asalBkmz || '—'}</span></td>
+            <td>
+              <div style="font-weight: 600;">${readPct}%</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">${readCount}/${totalFatwasCount} materi</div>
+            </td>
+            <td>
+              <div style="font-weight: 600;">${quizCount} kuis</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">${quizPct}% dari total</div>
+            </td>
+            <td style="color: var(--emerald-400); font-weight: 800; font-size: 1.1rem; text-align: center;">
+              ${userReflections.length}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+
+    // ===== CFM AUTO-SUGGEST SYSTEM =====
+    const CFM_TEMPLATES = {
+      'berpikir': { why: 'Banyak keputusan yang kita ambil didasarkan pada refleks atau rutinitas, bukan pada pemikiran yang mendalam. Kita perlu melatih kebiasaan berpikir sebelum bertindak agar setiap tindakan memiliki landasan yang kuat.', objective: 'Menyadarkan peserta bahwa kualitas tindakan sangat ditentukan oleh kualitas pemikiran yang mendahuluinya.', questions: '1. Kapan terakhir Anda mengambil keputusan penting? Apakah ada waktu untuk berpikir mendalam sebelumnya?\n2. Apa yang biasanya menghambat kita untuk berpikir lebih dalam sebelum bertindak?\n3. Bagaimana kita tahu bahwa kita sudah "cukup berpikir" sebelum bertindak?', commitment: 'Luangkan minimal 5 menit untuk memikirkan konsekuensi sebelum mengambil keputusan penting minggu ini.' },
+      'minta_masukan': { why: 'Keputusan terbaik lahir dari proses mendengar, bukan dari asumsi sendiri. Banyak potensi konflik dan kesalahan bisa dihindari jika kita membiasakan diri meminta masukan sebelum bertindak.', objective: 'Membangun kesadaran bahwa meminta masukan adalah tanda kekuatan, bukan kelemahan.', questions: '1. Seberapa sering Anda meminta masukan dari orang lain sebelum mengambil keputusan?\n2. Apa yang membuat kita enggan meminta pendapat orang lain?\n3. Siapa yang biasanya Anda minta masukannya? Apakah sudah cukup beragam?', commitment: 'Sebelum mengambil 1 keputusan penting minggu ini, konsultasikan dengan minimal 2 orang yang berbeda sudut pandang.' },
+      'akar_masalah': { why: 'Kita sering sibuk mengatasi gejala tanpa menyentuh akar masalah yang sesungguhnya. Akibatnya, masalah yang sama terus berulang.', objective: 'Melatih kemampuan analisis peserta untuk membedakan gejala dari akar masalah yang sebenarnya.', questions: '1. Adakah masalah yang sudah berulang kali terjadi di unit Anda? Apa yang sudah dilakukan?\n2. Bagaimana cara Anda memastikan solusi menyentuh akar masalah, bukan sekadar gejalanya?\n3. Apa hambatan terbesar dalam mencari akar masalah yang sesungguhnya?', commitment: 'Pilih satu masalah yang sering berulang dan identifikasi 3 kemungkinan akar penyebabnya sebelum mengusulkan solusi.' },
+      'outcome_vs_aktivitas': { why: 'Kita sering terjebak sibuk beraktivitas tanpa mengevaluasi apakah aktivitas tersebut benar-benar menghasilkan outcome yang diinginkan. Kesibukan bukan berarti produktivitas.', objective: 'Menggeser fokus dari "sudah mengerjakan apa" menjadi "apa hasil nyata yang sudah dicapai".', questions: '1. Apa aktivitas paling sibuk Anda minggu ini? Outcome nyata apa yang dihasilkan?\n2. Bagaimana cara Anda mengukur keberhasilan kerja — dari aktivitas atau dari hasil?\n3. Adakah aktivitas rutin yang perlu dievaluasi ulang relevansinya terhadap tujuan?', commitment: 'Buat daftar 3 aktivitas rutin minggu ini dan ukur outcome nyatanya. Evaluasi apakah perlu dilanjutkan, diubah, atau dihentikan.' },
+      'akhlak': { why: 'Akhlak adalah wajah organisasi. Kebersihan, kerapian, dan adab mencerminkan kualitas karakter pengurus dan menjadi pesan dakwah yang paling langsung dirasakan oleh jamaah.', objective: 'Menyadarkan peserta bahwa akhlak bukan sekadar formalitas, melainkan cerminan kondisi batin dan komitmen terhadap nilai Islam.', questions: '1. Bagaimana kondisi fisik area tanggung jawab Anda saat ini — bersih, rapi, dan nyaman?\n2. Apakah ada perilaku atau kebiasaan Anda yang belum mencerminkan akhlak yang baik?\n3. Apa satu langkah konkret yang bisa Anda lakukan hari ini untuk memperbaiki akhlak?', commitment: 'Pilih satu kebiasaan akhlak yang ingin diperbaiki dan terapkan secara konsisten selama 7 hari ke depan.' },
+      'delegasi': { why: 'Pemimpin yang tidak mendelegasikan menciptakan bottleneck dan menghambat pertumbuhan tim. Delegasi yang baik adalah investasi jangka panjang untuk kapasitas organisasi.', objective: 'Membangun kepercayaan diri pengurus untuk mendelegasikan dan kepercayaan terhadap kemampuan tim.', questions: '1. Tugas apa yang masih Anda kerjakan sendiri padahal bisa didelegasikan?\n2. Apa yang membuat Anda ragu untuk mendelegasikan pekerjaan kepada orang lain?\n3. Bagaimana cara memastikan delegasi berjalan efektif tanpa micro-managing?', commitment: 'Delegasikan minimal 1 tugas yang biasa Anda kerjakan sendiri kepada anggota tim minggu ini, lengkap dengan arahan yang jelas.' },
+      'evaluasi': { why: 'Tanpa evaluasi, kita hanya berharap, bukan belajar. Evaluasi rutin adalah mekanisme yang membuat organisasi terus belajar dan berkembang.', objective: 'Membiasakan peserta untuk menjadikan evaluasi bukan sebagai acara formal, tetapi sebagai kebiasaan refleksi yang berkelanjutan.', questions: '1. Seberapa rutin Anda mengevaluasi hasil kerja — harian, mingguan, atau hanya saat ada masalah?\n2. Apa format evaluasi yang paling efektif menurut pengalaman Anda?\n3. Bagaimana memastikan hasil evaluasi benar-benar mengubah cara kerja, bukan sekadar dicatat?', commitment: 'Lakukan satu sesi evaluasi singkat (10-15 menit) di akhir setiap minggu untuk menilai pencapaian dan hambatan.' },
+      'ownership': { why: 'Perbedaan antara pegawai dan pemilik bukan pada jabatan, melainkan pada cara berpikir. Pengurus yang bermental pemilik akan proaktif, bertanggung jawab penuh, dan selalu mencari cara terbaik.', objective: 'Menggeser mental "itu bukan tugas saya" menjadi "apa yang bisa saya lakukan untuk memajukan ini?".', questions: '1. Pernahkah Anda melewatkan sesuatu karena merasa "itu bukan urusan saya"?\n2. Apa bedanya cara berpikir Anda sebagai pengurus vs jika Anda adalah pemilik masjid ini?\n3. Tindakan konkret apa yang bisa mencerminkan mental pemilik dalam pekerjaan Anda?', commitment: 'Ambil satu inisiatif minggu ini tanpa menunggu instruksi — sesuatu yang Anda anggap perlu dilakukan untuk kemajuan organisasi.' },
+      'servant_leadership': { why: 'Pemimpin sejati bukan yang paling banyak dilayani, melainkan yang paling banyak melayani. Gaya kepemimpinan ini membangun kepercayaan dan loyalitas tim yang sesungguhnya.', objective: 'Menggeser paradigma kepemimpinan dari "dilayani" menjadi "melayani" sebagai wujud nilai Islam.', questions: '1. Bagaimana gaya kepemimpinan Anda saat ini — lebih banyak memerintah atau melayani?\n2. Apa hal kecil yang bisa Anda lakukan untuk menunjukkan bahwa Anda melayani tim/jamaah?\n3. Apa hambatan terbesar untuk mempraktikkan servant leadership di lingkungan Anda?', commitment: 'Lakukan minimal 1 tindakan nyata "melayani" (bukan memerintah) kepada anggota tim atau jamaah minggu ini.' },
+      'tazkiyatun_nafs': { why: 'Kualitas amal lahiriah sangat dipengaruhi oleh kebersihan batin. Tanpa tazkiyatun nafs, aktivitas dakwah berisiko hanya menjadi rutinitas tanpa ruh.', objective: 'Mengingatkan peserta bahwa perbaikan diri dari dalam (batin) adalah fondasi dari setiap perubahan yang berkelanjutan.', questions: '1. Kapan terakhir Anda merasa amal Anda benar-benar ikhlas, tanpa sedikit pun riya?\n2. Apa hambatan terbesar dalam membersihkan hati dari sifat-sifat tercela?\n3. Amalan apa yang paling membantu Anda menjaga kebersihan hati?', commitment: 'Pilih satu amalan harian untuk membersihkan hati dan lakukan secara konsisten selama seminggu.' },
+      'muhasabah': { why: 'Muhasabah adalah alat koreksi diri yang paling efektif. Tanpa kebiasaan menilai diri, kita akan terus mengulangi kesalahan yang sama tanpa menyadarinya.', objective: 'Membangun kebiasaan muhasabah sebagai rutinitas yang menjaga kualitas diri dan amal.', questions: '1. Apakah Anda memiliki rutinitas muhasabah? Kapan dan bagaimana caranya?\n2. Apa yang paling sering menjadi temuan saat Anda bermuhasabah?\n3. Bagaimana muhasabah mengubah tindakan Anda di hari berikutnya?', commitment: 'Lakukan muhasabah 5 menit setiap malam selama seminggu — tuliskan 1 hal yang baik dan 1 hal yang perlu diperbaiki.' },
+      'ilmu_amal': { why: 'Ilmu tanpa amal seperti pohon tanpa buah. Kita sudah banyak belajar, tetapi berapa persen yang benar-benar berubah dalam perilaku kita?', objective: 'Menutup gap antara ilmu yang dimiliki dan amal yang dilakukan dalam kehidupan nyata.', questions: '1. Apa satu pelajaran dari YM yang paling berkesan? Sudahkah Anda amalkan?\n2. Apa yang membuat kita sering tahu tapi tidak melakukan?\n3. Bagaimana cara membuat ilmu lebih mudah diimplementasikan dalam keseharian?', commitment: 'Pilih satu pelajaran dari materi CFM hari ini dan buat rencana konkret bagaimana akan mengamalkannya dalam 7 hari ke depan.' },
+      'amanah': { why: 'Amanah adalah fondasi kepercayaan. Ketika kita tidak menuntaskan amanah, bukan hanya pekerjaan yang terhambat, tetapi kepercayaan orang lain kepada kita yang terkikis.', objective: 'Menyadarkan peserta tentang bobot dan konsekuensi dari setiap amanah yang diemban.', questions: '1. Adakah amanah yang belum Anda tuntaskan saat ini? Apa penyebabnya?\n2. Bagaimana perasaan orang yang memberikan amanah kepada kita ketika tidak dituntaskan?\n3. Apa sistem yang bisa kita bangun agar amanah selalu tertuntaskan tepat waktu?', commitment: 'Buat daftar amanah yang masih outstanding dan tetapkan deadline konkret untuk menyelesaikan masing-masing.' },
+      'disiplin': { why: 'Disiplin bukan tentang hukuman, tetapi tentang menghargai waktu orang lain dan menunjukkan komitmen terhadap apa yang sudah disepakati bersama.', objective: 'Membangun kesadaran bahwa disiplin adalah bentuk penghormatan kepada diri sendiri, orang lain, dan nilai-nilai yang kita pegang.', questions: '1. Seberapa sering Anda tepat waktu dalam setiap komitmen? Apa yang biasanya menjadi alasan terlambat?\n2. Bagaimana perasaan Anda ketika orang lain tidak menepati janjinya kepada Anda?\n3. Apa satu perubahan kecil yang bisa membuat Anda lebih disiplin minggu ini?', commitment: 'Selama 7 hari ke depan, tepati semua janji dan komitmen waktu yang Anda buat, sekecil apapun.' },
+      'mengubah_manusia': { why: 'Dakwah yang sesungguhnya bukan tentang menyampaikan ceramah, tetapi tentang mengubah cara berpikir dan perilaku manusia secara berkelanjutan.', objective: 'Memahami bahwa perubahan manusia membutuhkan pendekatan yang menyentuh nilai, bukan sekadar instruksi.', questions: '1. Pernahkah Anda berhasil mengubah cara pikir seseorang? Bagaimana caranya?\n2. Apa perbedaan antara "menasihati" dan "mengubah manusia"?\n3. Apa pendekatan yang paling efektif untuk mengubah perilaku orang di lingkungan Anda?', commitment: 'Pilih satu orang di sekitar Anda dan rencanakan pendekatan yang akan dilakukan untuk membantu perubahan positif pada dirinya.' },
+      'behavior_gap': { why: 'Kesenjangan antara apa yang kita tahu dan apa yang kita lakukan adalah hambatan terbesar pertumbuhan karakter. Mengenali gap ini adalah langkah pertama menuju perubahan.', objective: 'Membantu peserta mengidentifikasi behavior gap mereka sendiri secara jujur dan merumuskan strategi untuk menutupnya.', questions: '1. Apa satu perilaku yang Anda tahu seharusnya dilakukan, tapi masih sering ditunda?\n2. Apa faktor utama yang menyebabkan gap antara ilmu dan amalan Anda?\n3. Strategi apa yang paling efektif untuk menutup behavior gap yang Anda miliki?', commitment: 'Identifikasi satu behavior gap utama Anda dan buat rencana aksi konkret dengan target waktu yang spesifik.' },
+      'pelayanan_manusia': { why: 'Melayani manusia adalah wujud nyata dari ibadah kepada Allah. Setiap interaksi dengan jamaah adalah kesempatan untuk memberikan dampak positif yang nyata.', objective: 'Menanamkan mindset bahwa pelayanan terbaik adalah investasi terbaik dalam dakwah.', questions: '1. Apa pengalaman terbaik Anda dalam melayani jamaah atau sesama?\n2. Apa hambatan terbesar dalam memberikan pelayanan yang tulus?\n3. Bagaimana cara meningkatkan kualitas pelayanan tanpa menunggu sumber daya tambahan?', commitment: 'Lakukan minimal satu tindakan pelayanan yang melampaui ekspektasi kepada jamaah atau sesama pengurus minggu ini.' },
+      'kenyamanan_jamaah': { why: 'Kenyamanan jamaah adalah tanggung jawab kita sebagai pengelola masjid. Jamaah yang nyaman akan lebih khusyuk beribadah dan lebih terikat dengan masjid.', objective: 'Menyadarkan peserta bahwa pengelolaan fasilitas adalah bagian dari ibadah dan dakwah.', questions: '1. Apa kondisi fisik masjid yang menurut Anda paling perlu ditingkatkan saat ini?\n2. Bagaimana cara mengetahui kebutuhan dan harapan jamaah terkait kenyamanan?\n3. Apa satu langkah kecil yang bisa dilakukan segera untuk meningkatkan kenyamanan jamaah?', commitment: 'Identifikasi satu area kenyamanan jamaah yang perlu diperbaiki dan buat rencana penanganannya dalam seminggu ke depan.' },
+      'budaya': { why: 'Budaya organisasi yang kuat adalah aset yang paling berharga dan paling sulit ditiru. Budaya yang baik terbentuk dari kebiasaan-kebiasaan kecil yang konsisten.', objective: 'Membangun kesadaran bahwa setiap pengurus berkontribusi pada pembentukan budaya organisasi melalui perilaku sehari-hari.', questions: '1. Apa satu budaya positif yang sudah berjalan dengan baik di unit Anda?\n2. Apa budaya yang ingin Anda bangun tetapi belum berhasil?\n3. Perilaku apa dari Anda yang paling berdampak pada budaya tim?', commitment: 'Pilih satu kebiasaan baru yang ingin Anda tanamkan sebagai budaya tim dan mulai terapkan secara konsisten mulai minggu ini.' }
+    };
+
+    window._cfmTextSuggestions = {};
+
+    window.applySuggest = function (fieldId, idx) {
+      const sugs = window._cfmTextSuggestions[fieldId];
+      if (!sugs) return;
+      const el = document.getElementById(fieldId);
+      if (el) { el.value = sugs[idx]; el.focus(); }
+    };
+
+    function renderCfmMateriSuggest(conceptId) {
+      const container = document.getElementById('cfmMateriSuggest');
+      if (!container) return;
+      if (!conceptId) {
+        container.innerHTML = '<div style="color:var(--text-muted);font-size:0.82rem;font-style:italic;">Pilih konsep untuk melihat saran materi</div>';
+        return;
+      }
+      const matching = allFatwas.filter(f => f.category === conceptId);
+      matching.sort((a, b) => parseInt(b.id) - parseInt(a.id));
+      const top3 = matching.slice(0, 3);
+      if (top3.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted);font-size:0.82rem;">Belum ada materi berkategori ini di Firestore. Lakukan Refresh Data atau Sync ke Firestore.</div>';
+        return;
+      }
+      container.innerHTML = top3.map(f => {
+        const firstLine = (f.fatwa || '').trim().split('\n')[0].replace(/[*_~#`]/g, '').trim();
+        const title = firstLine.substring(0, 48) + (firstLine.length > 48 ? '...' : '');
+        return `<button type="button" onclick="document.getElementById('cfmId').value='${f.id}';document.getElementById('cfmId').dispatchEvent(new Event('input'));" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--emerald-400);border-radius:8px;padding:8px 14px;font-size:0.82rem;cursor:pointer;transition:all 0.2s;text-align:left;" onmouseover="this.style.background='rgba(16,185,129,0.22)'" onmouseout="this.style.background='rgba(16,185,129,0.1)'"><div style="font-weight:800;font-size:0.95rem;">#${f.id}</div><div style="font-size:0.75rem;color:var(--text-secondary);margin-top:2px;">${title}</div></button>`;
+      }).join('');
+    }
+
+    function renderCfmTemplateSuggest(conceptId) {
+      const tpl = CFM_TEMPLATES[conceptId];
+      const fields = [
+        ['cfmWhyImportantSuggest', 'cfmWhyImportant', tpl ? tpl.why : null],
+        ['cfmThinkingObjectiveSuggest', 'cfmThinkingObjective', tpl ? tpl.objective : null],
+        ['cfmQuestionsSuggest', 'cfmQuestions', tpl ? tpl.questions : null],
+        ['cfmTargetCommitmentSuggest', 'cfmTargetCommitment', tpl ? tpl.commitment : null]
+      ];
+      fields.forEach(([cid, fid, text]) => {
+        const el = document.getElementById(cid);
+        if (!el) return;
+        if (!text) { el.innerHTML = ''; return; }
+        window._cfmTextSuggestions[fid] = [text];
+        el.innerHTML = `<button type="button" onclick="applySuggest('${fid}',0)" style="background:rgba(212,168,83,0.1);border:1px dashed rgba(212,168,83,0.4);color:var(--text-gold);border-radius:6px;padding:5px 12px;font-size:0.78rem;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(212,168,83,0.22)'" onmouseout="this.style.background='rgba(212,168,83,0.1)'">✨ Gunakan template saran</button>`;
+      });
+    }
+
+    async function loadCfmConfig() {
+      try {
+        const cfmRef = doc(db, 'config', 'cfm_prep');
+        const cfmSnap = await getDoc(cfmRef);
+        if (cfmSnap.exists()) {
+          const data = cfmSnap.data();
+          document.getElementById('cfmId').value = data.activeMateriId || '';
+          document.getElementById('cfmConcept').value = data.conceptId || '';
+          document.getElementById('cfmBehaviorGap').value = data.behaviorGap || '';
+          document.getElementById('cfmWhyImportant').value = data.whyImportant || '';
+          document.getElementById('cfmThinkingObjective').value = data.thinkingObjective || '';
+          document.getElementById('cfmQuestions').value = data.questions || '';
+          document.getElementById('cfmTargetCommitment').value = data.targetCommitment || '';
+          cfmIsActive = data.isActive || false;
+
+          // Trigger lookup update
+          const event = new Event('input');
+          document.getElementById('cfmId').dispatchEvent(event);
+
+          updateCfmSwitchUI();
+
+          // Render suggestions
+          renderCfmMateriSuggest(data.conceptId || '');
+          renderCfmTemplateSuggest(data.conceptId || '');
+        }
+      } catch (e) {
+        console.warn("Gagal memuat config CFM", e);
+      }
+    }
+
+    function updateCfmSwitchUI() {
+      const switchEl = document.getElementById('cfmSwitch');
+      const label = document.getElementById('cfmStatusLabel');
+
+      if (cfmIsActive) {
+        switchEl.classList.add('active');
+        label.textContent = "AKTIF";
+        label.style.color = 'var(--emerald-400)';
+      } else {
+        switchEl.classList.remove('active');
+        label.textContent = "TIDAK AKTIF";
+        label.style.color = 'var(--text-muted)';
+      }
+    }
+
+    // ============================================================
+    // MASTER DATA TAB — Lazy Loader
+    // ============================================================
+    let masterDataLoaded = false;
+
+    async function loadMasterDataTab() {
+      if (masterDataLoaded) return;
+
+      const { MasterDataService } = await import('./js/master-data.js?v=16.0');
+
+      // Sub-tab toggle logic
+      document.querySelectorAll('.md-sub-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.md-sub-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.md-panel').forEach(p => p.style.display = 'none');
+          const target = btn.getAttribute('data-md-target');
+          const panel = document.getElementById(target);
+          if (panel) panel.style.display = 'block';
+        });
+      });
+
+      // Determine if current admin is locked to a specific BKMZ
+      const adminBkmzId = user?.dbData?.bkmzId || null;
+      const isAdminBkmz = user?.dbData?.roleId === 'admin_bkmz';
+
+      // --- Render BKMZ Panel ---
+      async function renderBkmzPanel() {
+        const list = document.getElementById('md-bkmz-list');
+        try {
+          let bkmzs = await MasterDataService.getBkmzs();
+          if (isAdminBkmz && adminBkmzId) {
+            bkmzs = bkmzs.filter(b => b.id === adminBkmzId);
+          }
+          if (!bkmzs.length) { list.innerHTML = '<em>Belum ada data BKMZ.</em>'; return; }
+          list.innerHTML = `
+            <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+              <thead><tr style="border-bottom:1px solid var(--border-subtle); text-align:left; color:var(--text-muted);">
+                <th style="padding:8px 12px;">ID</th>
+                <th style="padding:8px 12px;">Nama BKMZ</th>
+                <th style="padding:8px 12px;">Region</th>
+                <th style="padding:8px 12px;">Status</th>
+              </tr></thead>
+              <tbody>
+                ${bkmzs.map(b => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);">
+                    <td style="padding:8px 12px; color:var(--text-muted); font-family:monospace;">${b.id}</td>
+                    <td style="padding:8px 12px; font-weight:700; color:var(--text-primary);">${b.name}</td>
+                    <td style="padding:8px 12px;">${b.regionId || '—'}</td>
+                    <td style="padding:8px 12px;"><span class="badge ${b.status === 'active' ? 'badge-emerald' : 'badge-muted'}">${b.status || 'active'}</span></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>`;
+        } catch(e) {
+          list.innerHTML = `<em style="color:#ef4444;">Gagal memuat: ${e.message}</em>`;
+        }
+      }
+
+      // --- Render MZ Panel ---
+      async function renderMzPanel(filterBkmzId = '') {
+        const list = document.getElementById('md-mz-list');
+        const bkmzFilter = document.getElementById('mdMzBkmzFilter');
+        try {
+          // Populate BKMZ filter dropdown
+          const bkmzs = await MasterDataService.getBkmzs();
+          bkmzFilter.innerHTML = '<option value="">Semua BKMZ</option>';
+          bkmzs.forEach(b => {
+            if (isAdminBkmz && adminBkmzId && b.id !== adminBkmzId) return;
+            const opt = document.createElement('option');
+            opt.value = b.id; opt.textContent = b.name;
+            bkmzFilter.appendChild(opt);
+          });
+
+          // Lock filter for admin_bkmz
+          if (isAdminBkmz && adminBkmzId) {
+            bkmzFilter.value = adminBkmzId;
+            bkmzFilter.disabled = true;
+            filterBkmzId = adminBkmzId;
+          }
+
+          bkmzFilter.addEventListener('change', () => renderMzPanel(bkmzFilter.value));
+
+          let mzs = await MasterDataService.getMzs();
+          if (filterBkmzId) mzs = mzs.filter(m => m.bkmzId === filterBkmzId);
+
+          if (!mzs.length) { list.innerHTML = '<em>Belum ada data MZ.</em>'; return; }
+          list.innerHTML = `
+            <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+              <thead><tr style="border-bottom:1px solid var(--border-subtle); text-align:left; color:var(--text-muted);">
+                <th style="padding:8px 12px;">ID</th>
+                <th style="padding:8px 12px;">Nama MZ</th>
+                <th style="padding:8px 12px;">Kota</th>
+                <th style="padding:8px 12px;">BKMZ</th>
+                <th style="padding:8px 12px;">Status</th>
+              </tr></thead>
+              <tbody>
+                ${mzs.map(m => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);">
+                    <td style="padding:8px 12px; color:var(--text-muted); font-family:monospace;">${m.id}</td>
+                    <td style="padding:8px 12px; font-weight:700; color:var(--text-primary);">${m.name}</td>
+                    <td style="padding:8px 12px;">${m.city || '—'}</td>
+                    <td style="padding:8px 12px;"><span class="badge badge-muted">${m.bkmzId}</span></td>
+                    <td style="padding:8px 12px;"><span class="badge ${m.status === 'active' ? 'badge-emerald' : 'badge-muted'}">${m.status || 'active'}</span></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>`;
+        } catch(e) {
+          list.innerHTML = `<em style="color:#ef4444;">Gagal memuat: ${e.message}</em>`;
+        }
+      }
+
+      // --- Render Role Panel ---
+      async function renderRolePanel() {
+        const list = document.getElementById('md-role-list');
+        try {
+          const roles = await MasterDataService.getRoles();
+          if (!roles.length) { list.innerHTML = '<em>Belum ada data jabatan.</em>'; return; }
+          list.innerHTML = `
+            <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+              <thead><tr style="border-bottom:1px solid var(--border-subtle); text-align:left; color:var(--text-muted);">
+                <th style="padding:8px 12px;">ID</th>
+                <th style="padding:8px 12px;">Nama Jabatan</th>
+                <th style="padding:8px 12px;">Level</th>
+              </tr></thead>
+              <tbody>
+                ${roles.map(r => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);">
+                    <td style="padding:8px 12px; color:var(--text-muted); font-family:monospace;">${r.id}</td>
+                    <td style="padding:8px 12px; font-weight:700; color:var(--text-primary);">${r.name}</td>
+                    <td style="padding:8px 12px;"><span class="badge badge-emerald">${r.level}</span></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>`;
+        } catch(e) {
+          list.innerHTML = `<em style="color:#ef4444;">Gagal memuat: ${e.message}</em>`;
+        }
+      }
+
+      // --- Render Job Panel ---
+      async function renderJobPanel() {
+        const list = document.getElementById('md-job-list');
+        try {
+          const jobs = await MasterDataService.getJobs();
+          if (!jobs.length) { list.innerHTML = '<em>Belum ada data pekerjaan.</em>'; return; }
+          list.innerHTML = `
+            <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+              <thead><tr style="border-bottom:1px solid var(--border-subtle); text-align:left; color:var(--text-muted);">
+                <th style="padding:8px 12px;">ID</th>
+                <th style="padding:8px 12px;">Nama Pekerjaan</th>
+              </tr></thead>
+              <tbody>
+                ${jobs.map(j => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);">
+                    <td style="padding:8px 12px; color:var(--text-muted); font-family:monospace;">${j.id}</td>
+                    <td style="padding:8px 12px; color:var(--text-primary);">${j.name}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>`;
+        } catch(e) {
+          list.innerHTML = `<em style="color:#ef4444;">Gagal memuat: ${e.message}</em>`;
+        }
+      }
+
+      // Initial render of all panels
+      await Promise.all([renderBkmzPanel(), renderMzPanel(), renderRolePanel(), renderJobPanel()]);
+      masterDataLoaded = true;
+    }
+
+
+
+    // ============================================================
+    // KELOLA PENGGUNA TAB — Lazy Loader
+    // ============================================================
+    let usersTabLoaded = false;
+    let allUsersCache = [];
+
+    async function loadUsersTab() {
+      if (usersTabLoaded) return;
+
+      const { db } = await import('./js/firebase-config.js?v=16.0');
+      const { collection, getDocs, doc, updateDoc, deleteDoc, Timestamp } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+      const { MasterDataService } = await import('./js/master-data.js?v=16.0');
+
+      // Helper Custom Confirm Modal
+      function showConfirm({ title, message, icon, okColor, onConfirm }) {
+        const modal = document.getElementById('customConfirmModal');
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        document.getElementById('confirmIcon').textContent = icon || '❓';
+        
+        const okBtn = document.getElementById('btnConfirmOK');
+        okBtn.style.background = okColor || 'var(--emerald-500)';
+        okBtn.style.color = okColor ? '#ffffff' : '#0a0f0a';
+        
+        modal.style.display = 'flex';
+        
+        const handleCancel = () => {
+          modal.style.display = 'none';
+          cleanup();
+        };
+        
+        const handleOK = async () => {
+          modal.style.display = 'none';
+          cleanup();
+          if (onConfirm) await onConfirm();
+        };
+        
+        function cleanup() {
+          document.getElementById('btnConfirmCancel').removeEventListener('click', handleCancel);
+          okBtn.removeEventListener('click', handleOK);
+        }
+        
+        document.getElementById('btnConfirmCancel').addEventListener('click', handleCancel);
+        okBtn.addEventListener('click', handleOK);
+      }
+
+      // Sub-tab navigation
+      document.querySelectorAll('.usr-sub-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.usr-sub-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.usr-panel').forEach(p => p.style.display = 'none');
+          const t = btn.getAttribute('data-usr-target');
+          document.getElementById(t).style.display = 'block';
+          renderUsersPanel(t);
+        });
+      });
+
+      // Regional lock
+      const adminBkmzId = user?.dbData?.bkmzId || user?.dbData?.asalBkmz?.toLowerCase().replace(/ /g,'_') || null;
+      const isAdminBkmz = user?.dbData?.roleId === 'admin_bkmz';
+
+      // Populate BKMZ filter
+      const bkmzs = await MasterDataService.getBkmzs();
+      const bkmzFilter = document.getElementById('usrBkmzFilter');
+      bkmzs.forEach(b => {
+        if (isAdminBkmz && adminBkmzId && b.id !== adminBkmzId) return;
+        bkmzFilter.appendChild(new Option(b.name, b.id));
+      });
+      if (isAdminBkmz && adminBkmzId) {
+        bkmzFilter.value = adminBkmzId;
+        bkmzFilter.disabled = true;
+      }
+
+      // Fetch all users from Firestore
+      async function fetchAllUsers() {
+        const snap = await getDocs(collection(db, 'users'));
+        allUsersCache = [];
+        snap.forEach(d => allUsersCache.push({ email: d.id, ...d.data() }));
+        // Update pending count badge
+        const pendingN = allUsersCache.filter(u => u.status === 'pending' || u.status === 'registered').length;
+        document.getElementById('pendingCount').textContent = pendingN;
+      }
+
+      await fetchAllUsers();
+
+      // Build a lookup map for BKMZ names
+      const bkmzMap = {};
+      bkmzs.forEach(b => bkmzMap[b.id] = b.name);
+
+      function getDisplayBkmz(u) {
+        return bkmzMap[u.bkmzId] || u.asalBkmz || u.bkmzId || '—';
+      }
+
+      // Status update helper
+      async function setStatus(email, newStatus, extra = {}) {
+        const ref = doc(db, 'users', email.toLowerCase());
+        await updateDoc(ref, {
+          status: newStatus,
+          updatedAt: Timestamp.now(),
+          ...(newStatus === 'active' ? { approvedAt: Timestamp.now(), approvedBy: user.email } : {}),
+          ...extra
+        });
+        await fetchAllUsers();
+        renderUsersPanel(document.querySelector('.usr-sub-tab.active')?.getAttribute('data-usr-target') || 'usr-pending');
+      }
+
+      // Render a panel by name
+      function renderUsersPanel(panelId) {
+        const searchVal = (document.getElementById('usrSearch')?.value || '').toLowerCase();
+        const bkmzVal = bkmzFilter.value;
+
+        let statusFilter;
+        if (panelId === 'usr-pending') statusFilter = ['pending','registered'];
+        else if (panelId === 'usr-active') statusFilter = ['active'];
+        else statusFilter = ['blocked','inactive','deleted'];
+
+        let filtered = allUsersCache.filter(u => {
+          if (!statusFilter.includes(u.status || 'active')) return false;
+          if (bkmzVal) {
+            const targetId = bkmzVal.toLowerCase();
+            const targetName = (bkmzMap[bkmzVal] || '').toLowerCase();
+            const userBkmzId = (u.bkmzId || '').toLowerCase();
+            const userAsalBkmz = (u.asalBkmz || '').toLowerCase();
+            if (userBkmzId !== targetId && userAsalBkmz !== targetName) return false;
+          }
+          if (isAdminBkmz && adminBkmzId) {
+            const targetId = adminBkmzId.toLowerCase();
+            const targetName = (bkmzMap[adminBkmzId] || '').toLowerCase();
+            const userBkmzId = (u.bkmzId || '').toLowerCase();
+            const userAsalBkmz = (u.asalBkmz || '').toLowerCase();
+            if (userBkmzId !== targetId && userAsalBkmz !== targetName) return false;
+          }
+          if (searchVal) {
+            const name = (u.name || '').toLowerCase();
+            const email = (u.email || '').toLowerCase();
+            if (!name.includes(searchVal) && !email.includes(searchVal)) return false;
+          }
+          return true;
+        });
+
+        const containerId = panelId + '-list';
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        if (!filtered.length) {
+          container.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding:40px;">Tidak ada pengguna ditemukan.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(u => {
+          const bkmzName = getDisplayBkmz(u);
+          const isPending = panelId === 'usr-pending';
+          const isActive = panelId === 'usr-active';
+
+          // Render Approve, Tolak, Blokir, Pulihkan buttons + a unified Hapus button
+          const actionBtns = isPending ? `
+            <button class="btn-action-approve" data-email="${u.email}" style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:5px 12px;border-radius:6px;font-size:0.78rem;cursor:pointer;font-weight:700;">✅ Approve</button>
+            <button class="btn-action-reject" data-email="${u.email}" style="background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.3);padding:5px 12px;border-radius:6px;font-size:0.78rem;cursor:pointer;margin-left:6px;">❌ Tolak</button>
+          ` : isActive ? `
+            <button class="btn-action-block" data-email="${u.email}" style="background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.3);padding:5px 12px;border-radius:6px;font-size:0.78rem;cursor:pointer;">🚫 Blokir</button>
+          ` : `
+            <button class="btn-action-restore" data-email="${u.email}" style="background:rgba(16,185,129,0.1);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:5px 12px;border-radius:6px;font-size:0.78rem;cursor:pointer;font-weight:700;">🔓 Pulihkan</button>
+          `;
+
+          // Add unified delete button (red trash icon)
+          const deleteBtn = `
+            <button class="btn-action-delete" data-email="${u.email}" style="background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.3);padding:5px 12px;border-radius:6px;font-size:0.78rem;cursor:pointer;margin-left:6px;" title="Hapus Permanen">🗑️ Hapus</button>
+          `;
+
+          return `
+            <div style="background:var(--bg-surface-2);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+              <img src="${u.photoURL || 'img/logo.png'}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="this.src='img/logo.png'"/>
+              <div style="flex:1;min-width:180px;">
+                <div style="font-weight:700;color:var(--text-primary);">${u.name || u.email}</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);">${u.email}</div>
+                <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:3px;">
+                  <span style="background:rgba(212,168,83,0.1);color:var(--gold-400);border-radius:6px;padding:1px 7px;">${bkmzName}</span>
+                  &nbsp;${u.asalMz || u.mzId || ''}
+                  &nbsp;·&nbsp;${u.job || u.jobId || '—'}
+                  ${u.phone ? `&nbsp;·&nbsp;📱 ${u.phone}` : ''}
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:0.75rem;color:var(--text-muted);">
+                  ${u.registeredAt?.toDate ? new Date(u.registeredAt.toDate()).toLocaleDateString('id-ID') : ''}
+                </span>
+                ${actionBtns}
+                ${deleteBtn}
+              </div>
+            </div>`;
+        }).join('');
+
+        // Bind click events programmatically with custom confirm modals
+        container.querySelectorAll('.btn-action-approve').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const email = btn.getAttribute('data-email');
+            showConfirm({
+              title: 'Approve Pendaftaran',
+              message: `Apakah Anda yakin menyetujui akun ${email} agar aktif dan bisa masuk aplikasi?`,
+              icon: '✅',
+              onConfirm: async () => {
+                await setStatus(email, 'active');
+              }
+            });
+          });
+        });
+
+        container.querySelectorAll('.btn-action-reject').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const email = btn.getAttribute('data-email');
+            showConfirm({
+              title: 'Tolak & Blokir',
+              message: `Apakah Anda yakin menolak pendaftaran akun ${email}? Akun ini akan otomatis diblokir.`,
+              icon: '❌',
+              okColor: '#ef4444',
+              onConfirm: async () => {
+                await setStatus(email, 'blocked');
+              }
+            });
+          });
+        });
+
+        container.querySelectorAll('.btn-action-block').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const email = btn.getAttribute('data-email');
+            showConfirm({
+              title: 'Blokir Akun',
+              message: `Apakah Anda yakin ingin memblokir akses akun ${email}?`,
+              icon: '🚫',
+              okColor: '#ef4444',
+              onConfirm: async () => {
+                await setStatus(email, 'blocked');
+              }
+            });
+          });
+        });
+
+        container.querySelectorAll('.btn-action-restore').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const email = btn.getAttribute('data-email');
+            showConfirm({
+              title: 'Pulihkan Akun',
+              message: `Apakah Anda yakin ingin memulihkan status akun ${email} menjadi aktif kembali?`,
+              icon: '🔓',
+              onConfirm: async () => {
+                await setStatus(email, 'active');
+              }
+            });
+          });
+        });
+
+        // Bind delete action for clean up
+        container.querySelectorAll('.btn-action-delete').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const email = btn.getAttribute('data-email');
+            showConfirm({
+              title: 'Hapus Permanen',
+              message: `PERINGATAN: Apakah Anda yakin ingin menghapus akun ${email} secara permanen dari database? Tindakan ini tidak bisa dibatalkan.`,
+              icon: '🗑️',
+              okColor: '#ef4444',
+              onConfirm: async () => {
+                const ref = doc(db, 'users', email);
+                await deleteDoc(ref);
+                await fetchAllUsers();
+                renderUsersPanel(document.querySelector('.usr-sub-tab.active')?.getAttribute('data-usr-target') || 'usr-pending');
+              }
+            });
+          });
+        });
+      }
+
+      // Wire up search & BKMZ filter
+      document.getElementById('usrSearch').addEventListener('input', () => {
+        const t = document.querySelector('.usr-sub-tab.active')?.getAttribute('data-usr-target') || 'usr-pending';
+        renderUsersPanel(t);
+      });
+      bkmzFilter.addEventListener('change', () => {
+        const t = document.querySelector('.usr-sub-tab.active')?.getAttribute('data-usr-target') || 'usr-pending';
+        renderUsersPanel(t);
+      });
+
+      // Initial render
+      renderUsersPanel('usr-pending');
+      usersTabLoaded = true;
+    }
+
+  </script>
+
+
+</body>
+
+</html>

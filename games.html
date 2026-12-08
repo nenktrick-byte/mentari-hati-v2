@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 Brain Games — Mentari Hati</title>
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="stylesheet" href="css/main.css?v=16.0">
+  <style>
+    .games-hero { text-align: center; margin-bottom: 40px; }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+    .game-card {
+      padding: 30px 20px; text-align: center; cursor: pointer; text-decoration: none;
+      display: flex; flex-direction: column; align-items: center; width: 100%;
+      color: inherit; font-family: inherit;
+    }
+    .game-card:hover { transform: translateY(-5px); border-color: var(--emerald-400); }
+    .game-icon { font-size: 4rem; margin-bottom: 16px; }
+    .game-title { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+    .game-desc { font-size: 0.9rem; color: var(--text-muted); line-height: 1.55; }
+    .guest-play-note {
+      margin: 0 auto 24px; max-width: 640px; padding: 10px 16px;
+      border-radius: var(--radius-md); background: rgba(16, 185, 129, 0.08);
+      border: 1px solid var(--border-subtle); color: var(--text-secondary);
+      font-size: 0.85rem; text-align: center;
+    }
+    
+    #gamePlayArea { display: none; padding: 20px 0; }
+    .back-to-games { margin-bottom: 24px; }
+    .game-container { background: var(--bg-card); border-radius: var(--radius-xl); padding: 40px; text-align: center; border: 1px solid var(--border-card); }
+  </style>
+</head>
+<body>
+  <div id="bgMount"></div>
+  <div id="navbarMount"></div>
+  
+  <div class="page-content">
+    <div class="container">
+      
+      <div id="gamesSelection">
+        <div class="hero games-hero">
+          <div class="hero-icon">🧠</div>
+          <h1>Laboratorium Simulasi Akhlak</h1>
+          <p>Latih kualitas pengambilan keputusan (Decision Making) dan kebijaksanaan Anda di dunia nyata melalui studi kasus yang bersumber dari fatwa dan nilai-nilai Mentari Hati.</p>
+        </div>
+
+        <div id="guestPlayNote" class="guest-play-note" style="display: none;">
+          Anda dapat langsung berlatih dalam mode tamu. Login kapan saja untuk menyinkronkan progres ke akun Anda.
+        </div>
+        
+        <div class="games-grid" style="max-width: 800px; margin: 0 auto;">
+          <button type="button" class="card game-card" onclick="openGame('wisdom-match')">
+            <div class="game-icon" aria-hidden="true">🧩</div>
+            <div class="game-title">Pencocok Hikmah (Wisdom Match)</div>
+            <div class="game-desc">Cocokkan masalah realita kehidupan dengan solusi akhlak yang tepat dan membumi. Waktu luang untuk tadabbur.</div>
+          </button>
+          <button type="button" class="card game-card" onclick="openGame('decision-maker')">
+            <div class="game-icon" aria-hidden="true">⚖️</div>
+            <div class="game-title">MOBA Kehidupan (Decision Maker)</div>
+            <div class="game-desc">Hadapi studi kasus dilematis secara acak. Pilih tindakan layaknya seorang Eksekutif yang bijaksana.</div>
+          </button>
+          <button type="button" class="card game-card" onclick="openGame('flow-wisdom')">
+            <div class="game-icon" aria-hidden="true">🌊</div>
+            <div class="game-title">Jalan Mengalir (The Flow of Wisdom)</div>
+            <div class="game-desc">Pandu air menuju samudra. Hindari lava ego dan jebakan emas duniawi melalui keputusan yang tepat.</div>
+          </button>
+          <button type="button" class="card game-card" onclick="openGame('quiz')">
+            <div class="game-icon" aria-hidden="true">📝</div>
+            <div class="game-title">Kuis Hikmah (Wisdom Quiz)</div>
+            <div class="game-desc">Uji pemahaman Anda terhadap prinsip-prinsip tadabbur dan penerapan akhlak sehari-hari secara menyenangkan.</div>
+          </button>
+        </div>
+      </div>
+
+      <div id="gamePlayArea">
+        <button type="button" class="btn btn-secondary back-to-games" onclick="closeGame()">← Kembali ke Pilihan Game</button>
+        <div id="gameMount" class="game-container" style="min-height: 400px;"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="scrollTopMount"></div>
+  <div id="footerMount"></div>
+
+  <script type="module">
+    import { initPage } from './js/app.js?v=16.0';
+    import { isLoggedIn } from './js/auth.js?v=16.0';
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      initPage('games');
+
+      const guestNote = document.getElementById('guestPlayNote');
+      if (guestNote && !isLoggedIn()) {
+        guestNote.style.display = 'block';
+      }
+      
+      // Bersihkan cache game asset lama di LocalStorage agar engine baru me-regenerasi skenario dinamis
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('mh_asset::')) {
+          localStorage.removeItem(key);
+        }
+      }
+      
+      const hash = window.location.hash.replace('#', '');
+      if (hash) {
+        setTimeout(() => openGame(hash), 300);
+      }
+    });
+
+    window.openGame = async (gameId) => {
+      document.getElementById('gamesSelection').style.display = 'none';
+      document.getElementById('gamePlayArea').style.display = 'block';
+      const mount = document.getElementById('gameMount');
+      
+      mount.innerHTML = `<div class="skeleton-badge" style="margin: 40px auto; width: 40px; height: 40px;"></div><p style="text-align:center;">Membangun laboratorium simulasi...</p>`;
+      window.location.hash = gameId;
+
+      try {
+        if (gameId === 'wisdom-match') {
+            const { initWisdomMatch } = await import('./js/games/ui/memory.js?v=' + Date.now());
+            await initWisdomMatch(mount);
+        } else if (gameId === 'decision-maker') {
+            const { initDecisionMaker } = await import('./js/games/ui/decision-maker.js?v=' + Date.now());
+            await initDecisionMaker(mount);
+        } else if (gameId === 'flow-wisdom') {
+            const { initFlowWisdom } = await import('./js/games/ui/flow-wisdom.js?v=' + Date.now());
+            await initFlowWisdom(mount);
+        } else if (gameId === 'quiz') {
+            const { initQuiz } = await import('./js/games/ui/quiz.js?v=' + Date.now());
+            await initQuiz(mount);
+        } else {
+            throw new Error("Skenario belum tersedia di laboratorium ini.");
+        }
+      } catch (e) {
+        console.error(e);
+        mount.innerHTML = `
+          <div class="empty-state" style="text-align:center; padding: 40px;">
+            <div class="empty-icon" style="font-size: 3rem; margin-bottom: 20px;">⚠️</div>
+            <h3 style="color: #ef4444; margin-bottom:10px;">Gagal Memuat</h3>
+            <p style="margin-bottom: 20px; color: var(--text-muted);">${e.message}</p>
+            <button class="btn btn-primary" onclick="closeGame()">Kembali ke Pilihan</button>
+          </div>
+        `;
+      }
+    };
+
+    window.closeGame = () => {
+      document.getElementById('gamePlayArea').style.display = 'none';
+      document.getElementById('gamesSelection').style.display = 'block';
+      document.getElementById('gameMount').innerHTML = '';
+      history.pushState("", document.title, window.location.pathname + window.location.search);
+    };
+  </script>
+</body>
+</html>

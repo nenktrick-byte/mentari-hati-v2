@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kebijakan Privasi — Mentari Hati</title>
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="stylesheet" href="css/main.css?v=16.0">
+  <style>
+    .privacy-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      margin-top: 40px;
+      margin-bottom: 60px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .privacy-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--emerald-400), var(--gold-400));
+    }
+    .privacy-header {
+      margin-bottom: 30px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 20px;
+    }
+    .privacy-header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .privacy-header p {
+      color: var(--text-gold);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .privacy-section {
+      margin-bottom: 30px;
+    }
+    .privacy-section h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .privacy-section p, .privacy-section ul {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      line-height: 1.7;
+    }
+    .privacy-section ul {
+      margin-left: 20px;
+      margin-top: 10px;
+    }
+    .privacy-section li {
+      margin-bottom: 8px;
+    }
+    .contact-info {
+      background: rgba(0,0,0,0.2);
+      border: 1px dashed var(--border-gold);
+      padding: 20px;
+      border-radius: var(--radius-md);
+      margin-top: 20px;
+    }
+    .back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-gold);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: 20px;
+      transition: var(--transition);
+    }
+    .back-home:hover {
+      color: var(--emerald-400);
+      transform: translateX(-4px);
+    }
+  </style>
+</head>
+<body>
+  <div id="bgMount"></div>
+  <div id="navbarMount"></div>
+
+  <div class="page-content">
+    <div class="container">
+      
+      <div class="privacy-card">
+        <div class="privacy-header">
+          <h1>Kebijakan Privasi</h1>
+          <p>Terakhir Diperbarui: 27 Juni 2026</p>
+        </div>
+
+        <div class="privacy-section">
+          <h2><span>🔒</span> 1. Informasi Umum</h2>
+          <p>
+            Aplikasi <strong>Mentari Hati</strong> (yang dikembangkan oleh <strong>Autada Studio</strong>) berkomitmen penuh untuk melindungi privasi pengguna kami (jamaah dan pengurus BKMZ). Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi data pribadi Anda saat menggunakan aplikasi mobile dan situs web Mentari Hati.
+          </p>
+        </div>
+
+        <div class="privacy-section">
+          <h2><span>👤</span> 2. Data yang Kami Kumpulkan</h2>
+          <p>Saat Anda menggunakan aplikasi, kami dapat mengumpulkan beberapa informasi pribadi untuk keperluan fungsionalitas aplikasi:</p>
+          <ul>
+            <li><strong>Informasi Autentikasi:</strong> Saat Anda melakukan masuk log (*login*) melalui Google Sign-In, kami mengumpulkan nama lengkap, alamat email, UID Firebase, dan foto profil Anda.</li>
+            <li><strong>Data Aktivitas Belajar:</strong> Kami menyimpan data progres pembacaan materi, skor kuis, dan data komitmen tindakan nyata/refleksi perilaku yang Anda masukkan secara mandiri ke dalam aplikasi.</li>
+          </ul>
+        </div>
+
+        <div class="privacy-section">
+          <h2><span>⚙️</span> 3. Penggunaan Data Anda</h2>
+          <p>Kami menggunakan data yang dikumpulkan untuk tujuan berikut:</p>
+          <ul>
+            <li>Menyediakan akses masuk log yang aman menggunakan Firebase Authentication.</li>
+            <li>Menampilkan profil pribadi dan riwayat perkembangan belajar Anda di dalam aplikasi.</li>
+            <li>Menganalisis kemajuan dan perkembangan pembelajaran tindakan nyata di tingkat organisasi (Dashboard Admin) secara agregat untuk keperluan perencanaan tema pembinaan.</li>
+            <li>Mengirimkan notifikasi penting terkait aplikasi atau pengingat komitmen belajar melalui Firebase Cloud Messaging (FCM).</li>
+          </ul>
+        </div>
+
+        <div class="privacy-section">
+          <h2><span>📱</span> 4. Penyedia Layanan Pihak Ketiga</h2>
+          <p>Aplikasi kami menggunakan layanan pihak ketiga yang aman dan tepercaya untuk membantu pengoperasian sistem:</p>
+          <ul>
+            <li><strong>Firebase Authentication & Firestore Database:</strong> Untuk mengelola akun pengguna, autentikasi aman, dan menyimpan data progres belajar secara real-time.</li>
+            <li><strong>Firebase Cloud Messaging (FCM):</strong> Untuk mengirimkan notifikasi penting langsung ke perangkat Anda.</li>
+          </ul>
+        </div>
+
+        <div class="privacy-section">
+          <h2><span>🛡️</span> 5. Keamanan Data</h2>
+          <p>
+            Keamanan data Anda adalah prioritas kami. Semua data pribadi disimpan dengan aman di server Firebase menggunakan aturan keamanan tingkat lanjut (*Firebase Security Rules*) untuk memastikan hanya pengguna yang sah yang dapat mengakses data mereka. Kami tidak akan pernah menjual, menyewakan, atau membagikan informasi pribadi Anda kepada pihak luar.
+          </p>
+        </div>
+
+        <div class="privacy-section">
+          <h2><span>🗑️</span> 6. Hak Penghapusan Data (Data Deletion)</h2>
+          <p>
+            Anda memiliki kendali penuh atas data Anda. Jika Anda ingin menghapus akun Anda beserta seluruh data progres belajar dan refleksi yang tersimpan di dalam database kami, Anda dapat menghubungi tim administrator kami kapan saja melalui alamat email yang tercantum di bawah ini. Proses penghapusan data akan diselesaikan dalam waktu maksimal 3 hari kerja.
+          </p>
+        </div>
+
+        <div class="privacy-section">
+          <h2><span>✉️</span> 7. Hubungi Kami</h2>
+          <p>Jika Anda memiliki pertanyaan tentang Kebijakan Privasi ini atau ingin mengajukan permohonan penghapusan data, silakan hubungi kami di:</p>
+          <div class="contact-info">
+            <p><strong>Autada Studio / Admin BKMZ</strong></p>
+            <p>📧 Email: <a href="mailto:bkmz.dki@gmail.com" style="color: var(--text-gold); text-decoration: none; font-weight: 700;">bkmz.dki@gmail.com</a></p>
+            <p>🌐 Website: <a href="index.html" style="color: var(--emerald-400); text-decoration: none; font-weight: 700;">bkmz.my.id/mh/</a></p>
+          </div>
+        </div>
+
+        <a href="index.html" class="back-home">← Kembali ke Beranda</a>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="scrollTopMount"></div>
+  <div id="footerMount"></div>
+
+  <script type="module">
+    import { initPage } from './js/app.js?v=16.0';
+    document.addEventListener('DOMContentLoaded', () => {
+      initPage('privacy');
+    });
+  </script>
+</body>
+</html>

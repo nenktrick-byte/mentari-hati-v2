@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📖 Materi — Mentari Hati</title>
+  <meta name="description" content="Baca, simak audio, dan pahami materi pilihan Mentari Hati dengan nyaman.">
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="stylesheet" href="css/main.css?v=16.0">
+  <style>
+    .fatwa-detail-header {
+      background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl); padding: 30px; margin-bottom: 24px; position: relative; overflow: hidden;
+    }
+    .fatwa-detail-header::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+      background: linear-gradient(180deg, var(--emerald-400), var(--gold-400));
+    }
+    .fatwa-number-large {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 60px; height: 60px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--emerald-800), var(--emerald-600));
+      color: var(--emerald-50); font-size: 1.5rem; font-weight: 800;
+      margin-bottom: 16px; box-shadow: var(--shadow-glow);
+    }
+    .back-btn { margin-bottom: 20px; }
+    
+    #quizContainer, #discussionContainer { min-height: 200px; }
+  </style>
+</head>
+<body>
+  <div id="bgMount"></div>
+  <div id="navbarMount"></div>
+  <div class="reading-progress-track" aria-hidden="true">
+    <div class="reading-progress-fill" id="readingProgressFill"></div>
+  </div>
+  <div class="page-content">
+    <div class="container">
+      
+      <a class="btn btn-secondary back-btn" href="index.html" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+        ← Kembali
+      </a>
+
+      <div id="contentMount">
+        <div class="skeleton-grid">
+          <div class="skeleton-card" style="height: 150px;"></div>
+          <div class="skeleton-card" style="height: 400px;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div id="scrollTopMount"></div>
+  <div id="footerMount"></div>
+
+  <script type="module">
+    import { initPage } from './js/app.js?v=16.0';
+    import { loadFatwaData, getFatwaById, getCachedFatwaById, formatFatwaText, getGDriveEmbedUrl } from './js/data.js?v=16.0';
+    import { requireAuth, isLoggedIn, waitForAuth, getCurrentUser, onAuthChange } from './js/auth.js?v=16.0';
+    import { initAudioPlayer } from './js/audio-player.js?v=16.0';
+    import { initQuiz } from './js/quiz.js?v=16.0';
+    import { initDiscussion } from './js/discussion.js?v=16.0';
+    import { saveProgress } from './js/learning-platform.js?v=16.0';
+    import { Features } from './js/features.js?v=16.0';
+    import { init as initV2, destroy as destroyV2 } from './js/materi-controller.js?v=16.0';
+    import { saveRecentMaterial, markMaterialCompleted, markMaterialReadLocal } from './js/search/history.js?v=16.0';
+
+    window.triggerLoginModal = async () => {
+       await requireAuth('membaca materi selengkapnya');
+       if (!Features.MATERIAL_CONTROLLER) {
+          window.location.reload();
+       }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const fatwaId = urlParams.get('id');
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initPage();
+      
+      if (Features.MATERIAL_CONTROLLER) {
+        initV2();
+        return;
+      }
+      
+      if (!fatwaId) {
+        document.getElementById('contentMount').innerHTML = `<div class="empty-state"><h3>Materi tidak ditemukan</h3></div>`;
+        return;
+      }
+
+      // Try loading from offline cache first (instant)
+      let fatwa = getCachedFatwaById(fatwaId);
+      if (fatwa) {
+        renderFatwa(fatwa);
+      }
+
+      // Fetch fresh data in the background (non-blocking)
+      loadFatwaData().then(() => {
+        const freshFatwa = getFatwaById(fatwaId);
+        if (freshFatwa) {
+          fatwa = freshFatwa;
+          renderFatwa(fatwa);
+        } else if (!fatwa) {
+          document.getElementById('contentMount').innerHTML = `<div class="empty-state"><h3>Materi tidak ditemukan</h3></div>`;
+        }
+      }).catch(err => {
+        console.warn("Failed to load fresh data, using cached fallback:", err);
+        if (!fatwa) {
+          document.getElementById('contentMount').innerHTML = `<div class="empty-state"><h3>Error</h3><p>${err.message}</p></div>`;
+        }
+      });
+
+      // Listen for auth state resolution and changes to update view (unlock premium tabs dynamically)
+      onAuthChange(() => {
+        if (fatwa) {
+          renderFatwa(fatwa);
+        }
+      });
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (Features.MATERIAL_CONTROLLER) {
+        destroyV2();
+      }
+    });
+
+    function renderFatwa(fatwa) {
+      const mount = document.getElementById('contentMount');
+      const loggedIn = isLoggedIn();
+      
+      let textToRender = fatwa.fatwa;
+      let isTruncated = false;
+      
+      if (!loggedIn && textToRender) {
+          const paragraphs = textToRender.split('\n');
+          const pLimit = Math.max(1, Math.floor(paragraphs.length * 0.7));
+          textToRender = paragraphs.slice(0, pLimit).join('\n') + '\n\n...';
+          isTruncated = true;
+      }
+      
+      const formattedText = formatFatwaText(textToRender);
+      
+      const loginPromptHtml = isTruncated ? `
+        <div class="login-prompt" style="text-align: center; padding: 40px 20px; background: rgba(16, 185, 129, 0.05); border: 1px dashed var(--emerald-500); border-radius: 12px; margin-top: 20px;">
+          <div style="font-size: 2rem; margin-bottom: 10px;">🔒</div>
+          <h3 style="margin-bottom: 10px; color: var(--text-primary);">Akses Terbatas</h3>
+          <p style="color: var(--text-muted); margin-bottom: 20px;">Anda hanya dapat membaca sebagian dari materi ini. Silakan login untuk membaca artikel selengkapnya serta mengakses fitur Audio, Kuis, dan Diskusi.</p>
+          <button class="btn btn-primary" onclick="window.triggerLoginModal()">Login dengan Google</button>
+        </div>
+      ` : '';
+      
+      let mediaHtml = '';
+      if(fatwa.videoUrl) mediaHtml += `<a href="${fatwa.videoUrl}" target="_blank" class="media-link video">🎬 Tonton Video</a>`;
+      if(fatwa.dokumenUrl) mediaHtml += `<a href="${fatwa.dokumenUrl}" target="_blank" class="media-link dokumen">📄 Unduh Dokumen</a>`;
+      if(fatwa.gambarUrl) mediaHtml += `<a href="${fatwa.gambarUrl}" target="_blank" class="media-link gambar">🖼️ Lihat Gambar</a>`;
+      if(fatwa.halamanUrl) mediaHtml += `<a href="${fatwa.halamanUrl}" target="_blank" class="media-link halaman">🔗 Buka Halaman Asli</a>`;
+
+      let titleText = `Materi ${fatwa.id}`;
+      if (fatwa.fatwa) {
+        const firstLine = fatwa.fatwa.trim().split('\n')[0];
+        titleText = firstLine.replace(/[\*\_~#`]/g, '').trim();
+      }
+
+      // Save last read history via HistoryService
+      try {
+        saveRecentMaterial({ id: fatwa.id, title: titleText });
+      } catch (e) {
+        console.warn("Failed to save recent material:", e);
+      }
+
+      const headerHtml = `
+        <div class="fatwa-detail-header">
+          <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+            <div class="fatwa-number-large" style="margin-bottom: 0;">${fatwa.id}</div>
+            <h2 style="margin: 0; font-size: 1.5rem; color: var(--text-primary); font-weight: 700; line-height: 1.3;">${titleText}</h2>
+          </div>
+          <div class="fatwa-meta">
+            ${fatwa.formattedDate ? `<span class="badge badge-muted">📅 ${fatwa.formattedDate}</span>` : ''}
+          </div>
+        </div>
+      `;
+
+      const tabsHtml = `
+        <div class="tabs" id="fatwaTabs">
+          <button class="tab-btn active" data-target="tab-materi">📖 Materi</button>
+          <button class="tab-btn" data-target="tab-audio">🎧 Audio <span class="lock-icon">🔒</span></button>
+          <button class="tab-btn" data-target="tab-nlm">🧠 NotebookLM <span class="lock-icon">🔒</span></button>
+          <button class="tab-btn" data-target="tab-kuis">✍️ Kuis <span class="lock-icon">🔒</span></button>
+          <button class="tab-btn" data-target="tab-diskusi">💬 Diskusi <span class="lock-icon">🔒</span></button>
+        </div>
+      `;
+
+      const nlmVideoHtml = fatwa.nlmVideo ? `<iframe src="${getGDriveEmbedUrl(fatwa.nlmVideo)}" width="100%" height="400" style="border:none; border-radius:12px; margin-bottom:16px;"></iframe>` : '';
+
+      const contentHtml = `
+        <div id="tab-materi" class="tab-content active">
+          <div class="fatwa-text-display">${formattedText}</div>
+          ${loginPromptHtml}
+          ${!isTruncated ? `
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+              <button class="btn btn-secondary" id="markReadBtn">📖 Tandai Sudah Dibaca</button>
+              ${mediaHtml ? `<div class="media-links" style="margin-top:0;">${mediaHtml}</div>` : ''}
+            </div>
+          ` : ''}
+        </div>
+        
+        <div id="tab-audio" class="tab-content">
+          <div id="audioContainer" class="card card-body overflow-visible"></div>
+        </div>
+        
+        <div id="tab-nlm" class="tab-content">
+          <div class="card card-body overflow-visible">
+            <h3 class="section-title" style="margin-bottom:16px;">🤖 Ringkasan AI (NotebookLM)</h3>
+            ${nlmVideoHtml}
+            <div id="nlmAudioContainer" style="margin-bottom:16px;"></div>
+            ${fatwa.nlmText ? `<div class="fatwa-text-display" style="border-left-color: var(--gold-400);">${formatFatwaText(fatwa.nlmText)}</div>` : (!fatwa.nlmVideo && !fatwa.nlmAudio ? '<p style="color:var(--text-muted)">Pembahasan NotebookLM belum tersedia untuk materi ini.</p>' : '')}
+          </div>
+        </div>
+        
+        <div id="tab-kuis" class="tab-content">
+          <div id="quizContainer" class="card card-body"></div>
+        </div>
+        
+        <div id="tab-diskusi" class="tab-content">
+          <div id="discussionContainer" class="card card-body"></div>
+        </div>
+      `;
+
+      mount.innerHTML = headerHtml + tabsHtml + contentHtml;
+
+      const markReadBtn = document.getElementById('markReadBtn');
+      if (markReadBtn) {
+         markReadBtn.addEventListener('click', async () => {
+            markReadBtn.disabled = true;
+            markReadBtn.textContent = "Menyimpan...";
+            try {
+               markMaterialCompleted(fatwa.id);
+               markMaterialReadLocal(fatwa.id);
+               
+               const user = getCurrentUser();
+               if (user) {
+                  await saveProgress(user.email.toLowerCase(), fatwa.id, true, false);
+               }
+               
+               markReadBtn.textContent = "✓ Sudah Dibaca";
+               markReadBtn.style.background = 'var(--emerald-600)';
+               markReadBtn.style.borderColor = 'var(--emerald-500)';
+            } catch(e) {
+               console.error(e);
+               markReadBtn.disabled = false;
+               markReadBtn.textContent = "📖 Tandai Sudah Dibaca";
+               alert("Gagal menyimpan progres.");
+            }
+         });
+      }
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const target = btn.getAttribute('data-target');
+          
+          if (target !== 'tab-materi') {
+             if (!isLoggedIn()) {
+               const proceed = await requireAuth();
+               if(!proceed) return;
+             }
+          }
+
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          
+          btn.classList.add('active');
+          document.getElementById(target).classList.add('active');
+
+          if (target === 'tab-audio' && !btn.dataset.loaded) {
+            initAudioPlayer(
+              document.getElementById('audioContainer'),
+              fatwa.audioUrl || fatwa.driveAudioUrl,
+              "Audio Materi " + fatwa.id,
+              fatwa.formattedDate,
+              fatwa.audioFallbackUrl || fatwa.driveAudioUrl
+            );
+            btn.dataset.loaded = 'true';
+
+            setTimeout(() => {
+              const audioEl = document.getElementById('apAudio');
+              if (audioEl) {
+                 audioEl.addEventListener('play', async () => {
+                    const user = getCurrentUser();
+                    if (user && !audioEl.dataset.tracked) {
+                       audioEl.dataset.tracked = 'true';
+                       try {
+                          await saveProgress(user.email.toLowerCase(), fatwa.id, false, true);
+                          console.log("Audio listen progress tracked.");
+                       } catch(e) { console.warn("Failed to track listen progress:", e); }
+                    }
+                 });
+              }
+            }, 500);
+          }
+          if (target === 'tab-nlm' && !btn.dataset.loaded) {
+            if (fatwa.nlmAudio) {
+                initAudioPlayer(
+                  document.getElementById('nlmAudioContainer'),
+                  fatwa.nlmAudio,
+                  "Podcast NotebookLM Materi " + fatwa.id,
+                  fatwa.formattedDate,
+                  fatwa.nlmAudioFallbackUrl || ''
+                );
+            }
+            btn.dataset.loaded = 'true';
+          }
+          if (target === 'tab-kuis' && !btn.dataset.loaded) {
+            initQuiz(document.getElementById('quizContainer'), fatwa.id, fatwa.fatwa);
+            btn.dataset.loaded = 'true';
+          }
+          if (target === 'tab-diskusi' && !btn.dataset.loaded) {
+            initDiscussion(document.getElementById('discussionContainer'), fatwa.id);
+            btn.dataset.loaded = 'true';
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>

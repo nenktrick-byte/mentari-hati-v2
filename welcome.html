@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌟 Cara Kerja Mentari Hati — Behavior Change Engine</title>
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="stylesheet" href="css/main.css?v=16.0">
+  <link rel="stylesheet" href="css/welcome.css?v=16.0">
+</head>
+
+<body>
+  <div id="bgMount"></div>
+  <div id="navbarMount"></div>
+
+  <div class="page-content">
+    <div class="container">
+
+      <div class="landing-hero">
+        <div class="landing-hero-badge">🌱 Behavior Change Engine untuk Pengurus Masjid</div>
+        <h1 style="margin-bottom: 8px;">Mentari Hati</h1>
+        <h2
+          style="font-size: 1.3rem; font-weight: 700; color: var(--text-gold); margin-bottom: 20px; letter-spacing: 0.5px;">
+          Belajar. Berlatih. Bertindak. Bertumbuh.</h2>
+        <p style="font-size: 1.1rem; max-width: 700px; margin-bottom: 32px;">
+          Bukan sekadar aplikasi membaca materi, tetapi sistem pembinaan terpadu yang membantu ilmu berubah menjadi amal
+          nyata di lapangan.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
+          <a href="daftar.html" class="btn btn-primary" id="hero-daftar-btn"
+            style="background: linear-gradient(135deg, var(--emerald-500), var(--emerald-400)); color: #0a0f0a; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+            📋 Daftar Sekarang — Gratis
+          </a>
+          <button class="btn btn-secondary"
+            style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); color: var(--text-primary);"
+            onclick="window.location.href='index.html'">🚀 Sudah Punya Akun? Login</button>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+          Atau <button onclick="document.getElementById('cara-kerja').scrollIntoView({behavior: 'smooth'})" style="background:none; border:none; color: var(--emerald-400); cursor:pointer; font-size:inherit; text-decoration: underline; padding:0;">lihat cara kerjanya dulu &darr;</button>
+        </p>
+      </div>
+
+      <!-- BAGAIMANA MENTARI HATI BEKERJA (CARA KERJA FLOW) -->
+      <div id="cara-kerja" style="scroll-margin-top: 80px; padding-top: 10px;">
+        <div class="admin-title-sec" style="justify-content: center; font-size: 1.6rem; margin-bottom: 12px;">
+          Bagaimana Mentari Hati Bekerja?
+        </div>
+        <p
+          style="text-align: center; color: var(--text-secondary); max-width: 650px; margin: 0 auto 30px; font-size: 0.95rem;">
+          Alur sistem pembinaan terstruktur yang memandu Anda secara otomatis dari sekadar membaca teori hingga
+          menciptakan perubahan perilaku nyata.
+        </p>
+
+        <!-- Core Loop Flow Map -->
+        <div class="core-loop-flow" id="coreLoopFlow">
+          <div class="loop-step active" data-step="1" id="flow-step-1">
+            <div class="loop-step-circle">📖</div>
+            <div class="loop-step-name">1. Belajar</div>
+          </div>
+          <div class="loop-arrow">&rarr;</div>
+          <div class="loop-step" data-step="2" id="flow-step-2">
+            <div class="loop-step-circle">🧠</div>
+            <div class="loop-step-name">2. Quiz AI</div>
+          </div>
+          <div class="loop-arrow">&rarr;</div>
+          <div class="loop-step" data-step="3" id="flow-step-3">
+            <div class="loop-step-circle">🎮</div>
+            <div class="loop-step-name">3. Game Latihan</div>
+          </div>
+          <div class="loop-arrow">&rarr;</div>
+          <div class="loop-step" data-step="4" id="flow-step-4">
+            <div class="loop-step-circle">💭</div>
+            <div class="loop-step-name">4. Refleksi</div>
+          </div>
+          <div class="loop-arrow">&rarr;</div>
+          <div class="loop-step" data-step="5" id="flow-step-5">
+            <div class="loop-step-circle">✅</div>
+            <div class="loop-step-name">5. Komitmen</div>
+          </div>
+          <div class="loop-arrow">&rarr;</div>
+          <div class="loop-step" data-step="6" id="flow-step-6">
+            <div class="loop-step-circle">☕</div>
+            <div class="loop-step-name">6. Diskusi CFM</div>
+          </div>
+          <div class="loop-arrow">&rarr;</div>
+          <div class="loop-step" data-step="7" id="flow-step-7">
+            <div class="loop-step-circle">📈</div>
+            <div class="loop-step-name">7. Evaluasi 7 Hari</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SANDBOX -->
+      <div class="admin-title-sec"
+        style="justify-content: center; font-size: 1.6rem; margin-top: 50px; margin-bottom: 12px;">
+        Simulasi Siklus Perubahan Perilaku (The Core Loop)
+      </div>
+      <p
+        style="text-align: center; color: var(--text-secondary); max-width: 650px; margin: 0 auto 30px; font-size: 0.95rem;">
+        Klik tombol langkah di bilah kiri untuk menguji langsung bagaimana sistem memandu Anda dari membaca teori hingga
+        melaporkan perubahan nyata.
+      </p>
+
+      <div class="sandbox-container">
+        <!-- Sidebar Tabs -->
+        <div class="sandbox-sidebar">
+          <button class="sandbox-tab active" data-step="1" id="tab-btn-1">
+            <span class="tab-num">1</span>
+            <span>1. Belajar</span>
+          </button>
+          <button class="sandbox-tab" data-step="2" id="tab-btn-2">
+            <span class="tab-num">2</span>
+            <span>2. Uji Pemahaman</span>
+          </button>
+          <button class="sandbox-tab" data-step="3" id="tab-btn-3">
+            <span class="tab-num">3</span>
+            <span>3. Latihan Keputusan</span>
+          </button>
+          <button class="sandbox-tab" data-step="4" id="tab-btn-4">
+            <span class="tab-num">4</span>
+            <span>4. Refleksi Dampak</span>
+          </button>
+          <button class="sandbox-tab" data-step="5" id="tab-btn-5">
+            <span class="tab-num">5</span>
+            <span>5. Komitmen Tindakan</span>
+          </button>
+          <button class="sandbox-tab" data-step="6" id="tab-btn-6">
+            <span class="tab-num">6</span>
+            <span>6. Diskusi CFM</span>
+          </button>
+          <button class="sandbox-tab" data-step="7" id="tab-btn-7">
+            <span class="tab-num">7</span>
+            <span>7. Evaluasi 7 Hari</span>
+          </button>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="sandbox-content" id="sandboxContent">
+          <!-- Step 1 Panel -->
+          <div class="sandbox-panel active" id="panel-1">
+            <div class="panel-header">
+              <span class="panel-icon">📖</span>
+              <div>
+                <h3>Langkah 1: Baca & Dengar Materi (Belajar)</h3>
+                <p>Membaca teks materi ringkas atau mendengarkan audio rekaman pembinaan secara santai.</p>
+              </div>
+            </div>
+            <div class="panel-preview">
+              <div class="mock-card">
+                <div class="mock-title">
+                  <span>Materi #105: Makhluk Bernama SOP</span>
+                  <span
+                    style="font-size: 0.75rem; background: var(--gold-600); color: white; padding: 2px 6px; border-radius: 4px;">Kepemimpinan</span>
+                </div>
+                <div class="mock-audio-player">
+                  <button class="mock-play-btn" id="demoPlayBtn">▶</button>
+                  <div class="mock-progress-bar">
+                    <div class="mock-progress-fill" id="demoProgressFill"></div>
+                  </div>
+                  <span class="mock-time" id="demoTime">0:00 / 3:45</span>
+                </div>
+                <p class="mock-text" id="mockMateriText">
+                  "SOP itu bukan sekadar tumpukan kertas mati, melainkan komitmen hati kita untuk menghargai pelayanan
+                  manusia..."
+                </p>
+                <button class="mock-btn-read" id="demoReadBtn">✓ Tandai Sudah Dibaca</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 Panel -->
+          <div class="sandbox-panel" id="panel-2">
+            <div class="panel-header">
+              <span class="panel-icon">🎯</span>
+              <div>
+                <h3>Langkah 2: Uji Pemahaman AI (Bukan Kuis Hafalan)</h3>
+                <p>Menguji pemahaman makna esensi materi melalui simulasi studi kasus kehidupan sehari-hari.</p>
+              </div>
+            </div>
+            <div class="panel-preview">
+              <div class="mock-card">
+                <div class="mock-quiz-header">Soal 3 dari 10 (Penerapan)</div>
+                <div class="mock-quiz-question">Jika tim pelaksana melanggar SOP pelayanan yang krusial bagi jamaah,
+                  langkah awal yang tepat adalah...</div>
+                <div class="mock-quiz-options">
+                  <button class="mock-quiz-opt" data-correct="false" id="opt-a">A. Memarahi langsung di depan umum agar
+                    jera.</button>
+                  <button class="mock-quiz-opt" data-correct="true" id="opt-b">B. Mengajak diskusi untuk mengevaluasi
+                    akar masalah sistem dan memahamkan nilai SOP.</button>
+                  <button class="mock-quiz-opt" data-correct="false" id="opt-c">C. Membuat memo teguran formal dan
+                    mengabaikan pembinaan nilai.</button>
+                </div>
+                <div class="mock-quiz-feedback" id="demoQuizFeedback" style="display:none;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 Panel -->
+          <div class="sandbox-panel" id="panel-3">
+            <div class="panel-header">
+              <span class="panel-icon">🎮</span>
+              <div>
+                <h3>Langkah 3: Latihan Keputusan (3 Islamic Brain Games)</h3>
+                <p>Membiasakan berpikir taktis dan bijak dengan berlatih skenario dilematis lewat simulasi game
+                  interaktif.</p>
+              </div>
+            </div>
+            <div class="panel-preview">
+              <div class="mock-card">
+                <span class="mock-label">Pilih & lihat jenis game latihan di bawah ini:</span>
+                <div style="display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px;">
+                  <button class="filter-btn active" id="demoGameBtn1"
+                    style="font-size:0.75rem; padding: 6px 12px; white-space: nowrap;">🧩 Wisdom Match</button>
+                  <button class="filter-btn" id="demoGameBtn2"
+                    style="font-size:0.75rem; padding: 6px 12px; white-space: nowrap;">⚖️ Decision Maker</button>
+                  <button class="filter-btn" id="demoGameBtn3"
+                    style="font-size:0.75rem; padding: 6px 12px; white-space: nowrap;">🌊 Flow of Wisdom</button>
+                </div>
+                <div
+                  style="background: rgba(10,26,20,0.5); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); min-height: 100px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; margin-bottom: 14px;">
+                  <p id="demoGameDescText"
+                    style="font-size: 0.82rem; line-height: 1.45; color: var(--text-secondary); margin: 0;">
+                    <strong>🧩 Wisdom Match (Pencocok Hikmah)</strong>: Cocokkan masalah realita kehidupan dengan solusi
+                    akhlak yang tepat dan membumi. Waktu luang untuk tadabbur.
+                  </p>
+                </div>
+                <button class="mock-btn-read" id="demoGameNextBtn">✓ Lanjut ke Langkah Berikutnya</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4 Panel -->
+          <div class="sandbox-panel" id="panel-4">
+            <div class="panel-header">
+              <span class="panel-icon">⚖️</span>
+              <div>
+                <h3>Langkah 4: Refleksikan Dampak & Behavior Gap</h3>
+                <p>Mengidentifikasi jurang pemisah antara kebaikan teori yang kita pahami dengan perilaku nyata kita di
+                  lapangan.</p>
+              </div>
+            </div>
+            <div class="panel-preview">
+              <div class="mock-card">
+                <span class="mock-label">Seberapa besar materi ini mempengaruhi cara berpikir Anda?</span>
+                <div class="mock-impact-selectors">
+                  <div class="mock-impact-btn" data-val="1">1. Biasa</div>
+                  <div class="mock-impact-btn" data-val="2">2. Menarik</div>
+                  <div class="mock-impact-btn" data-val="3">3. Menampar</div>
+                  <div class="mock-impact-btn active" data-val="4" id="demoImpactBtn4">4. Mengubah Pikiran</div>
+                </div>
+                <span class="mock-label" style="margin-top: 16px;">Kesenjangan Perilaku (Behavior Gap) yang sering Anda
+                  hadapi:</span>
+                <div class="mock-gap-selectors">
+                  <div class="mock-gap-item active" id="demoGapItem1">
+                    Saya lebih sibuk menyelesaikan aktivitas prosedur daripada memikirkan kenyamanan jamaah.
+                  </div>
+                  <div class="mock-gap-item" id="demoGapItem2">
+                    Saya mengambil keputusan operasional sepihak tanpa meminta masukan dari tim.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5 Panel -->
+          <div class="sandbox-panel" id="panel-5">
+            <div class="panel-header">
+              <span class="panel-icon">🚀</span>
+              <div>
+                <h3>Langkah 5: Kunci Komitmen Tindakan Nyata</h3>
+                <p>Menetapkan satu janji tindakan nyata yang kecil, terukur, dan bisa dicoba dalam 7 hari ke depan.</p>
+              </div>
+            </div>
+            <div class="panel-preview">
+              <div class="mock-card">
+                <span class="mock-label">Tuliskan komitmen tindakan nyata Anda pekan ini:</span>
+                <textarea class="mock-textarea" id="demoCommitText"
+                  placeholder="Ketik tindakan kecil Anda di sini..."></textarea>
+                <div style="display:flex; gap:10px; margin-top:12px;">
+                  <button class="mock-btn-secondary" id="demoFillBtn">Contoh Otomatis</button>
+                  <button class="mock-btn-primary" id="demoCommitBtn">Kunci Komitmen Pekan Ini</button>
+                </div>
+                <div id="demoCommitSuccess"
+                  style="margin-top:12px; color:var(--text-accent); font-size:0.82rem; display:none; text-align:center;">
+                  ✓ Komitmen tersimpan! Evaluasi mandiri akan terbuka otomatis setelah 7 hari.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 6 Panel -->
+          <div class="sandbox-panel" id="panel-6">
+            <div class="panel-header">
+              <span class="panel-icon">☕</span>
+              <div>
+                <h3>Langkah 6: Diskusi CFM (Coffee Morning)</h3>
+                <p>Berbagi pemahaman dan membahas kendala secara interaktif bersama fasilitator untuk memperdalam
+                  komitmen.</p>
+              </div>
+            </div>
+            <div class="panel-preview">
+              <div class="mock-card">
+                <div class="mock-eval-header">☕ Forum CFM (Coffee Morning)</div>
+                <div class="mock-eval-body">
+                  <span class="mock-eval-title">Target Komitmen Bersama:</span>
+                  <p class="mock-eval-text">"Menyapa jamaah dengan senyuman dan bertanya kenyamanan mereka."</p>
+                  <span class="mock-eval-q">Pertanyaan Pemantik Fasilitator:</span>
+                  <p class="mock-text" style="margin-top: 8px;">"Mengapa kadang kita merasa canggung atau sungkan untuk
+                    menyapa jamaah yang belum kita kenal?"</p>
+                  <div style="display:flex; gap:10px; margin-top:12px;">
+                    <button class="mock-btn-secondary" style="flex-grow: 1;" id="demoCfmNextBtn">Tulis Pemikiran &
+                      Lanjut</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 7 Panel -->
+          <div class="sandbox-panel" id="panel-7">
+            <div class="panel-header">
+              <span class="panel-icon">🔄</span>
+              <div>
+                <h3>Langkah 7: Evaluasi & Laporan Mandiri 7 Hari</h3>
+                <p>Melaporkan hasil penerapan setelah 7 hari demi memetakan pola perkembangan perilaku kita secara
+                  jujur.</p>
+              </div>
+            </div>
+            <div class="panel-preview">
+              <div class="mock-card">
+                <div class="mock-eval-header">⏱ Evaluasi Komitmen Mingguan</div>
+                <div class="mock-eval-body">
+                  <span class="mock-eval-title">Komitmen Pekan Lalu:</span>
+                  <p class="mock-eval-text" id="demoFinalCommitText">"Pekan ini saya akan mendatangi minimal 3 jamaah
+                    untuk meminta masukan langsung tentang kerapian fasilitas masjid."</p>
+                  <span class="mock-eval-q">Apakah komitmen tindakan nyata di atas sudah Anda laksanakan?</span>
+                  <div style="display:flex; gap:10px; margin-top:12px;" id="demoEvalButtons">
+                    <button class="mock-btn-success" id="demoBtnYes">✓ Ya, Terlaksana</button>
+                    <button class="mock-btn-danger" id="demoBtnNo">✗ Belum Terlaksana</button>
+                  </div>
+                  <div id="demoEvalResult"
+                    style="display:none; margin-top:12px; font-size:0.85rem; padding:10px; border-radius:6px; text-align:center;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THE 19 CONCEPTS HUB -->
+      <div class="admin-title-sec" style="justify-content: center; font-size: 1.6rem; margin-bottom: 12px;">
+        19 Konsep Inti Pemikiran YM
+      </div>
+      <p
+        style="text-align: center; color: var(--text-secondary); max-width: 650px; margin: 0 auto 30px; font-size: 0.95rem;">
+        Seluruh materi pembinaan dipetakan ke dalam 19 konsep dasar pembentuk pola pikir dan karakter pengurus. Filter
+        konsep di bawah ini:
+      </p>
+
+      <div class="concepts-filter-bar" id="conceptsFilterBar">
+        <button class="filter-btn active" data-filter="all">Semua Konsep</button>
+        <button class="filter-btn" data-filter="Berpikir">🧠 Berpikir</button>
+        <button class="filter-btn" data-filter="Perubahan Manusia">🌱 Perubahan</button>
+        <button class="filter-btn" data-filter="Kepemimpinan">👑 Kepemimpinan</button>
+        <button class="filter-btn" data-filter="Pelayanan">🕌 Pelayanan</button>
+        <button class="filter-btn" data-filter="Tadabbur & Muhasabah">📝 Muhasabah</button>
+      </div>
+
+      <div class="concepts-grid" id="conceptsGrid">
+        <!-- 1. Berpikir Sebelum Bertindak -->
+        <div class="concept-card" data-category="Berpikir">
+          <div class="concept-card-icon">🧠</div>
+          <div class="concept-card-info">
+            <h4>Berpikir Sebelum Bertindak</h4>
+            <p>Mengedepankan analisis rasional dan perencanaan matang dibanding sekadar tergesa-gesa mengeksekusi
+              aktivitas.</p>
+            <span class="concept-tag">Berpikir</span>
+          </div>
+        </div>
+        <!-- 2. Meminta Masukan -->
+        <div class="concept-card" data-category="Berpikir">
+          <div class="concept-card-icon">🤝</div>
+          <div class="concept-card-info">
+            <h4>Meminta Masukan / Anti Sor-Sendiri</h4>
+            <p>Sadar bahwa sudut pandang pribadi memiliki keterbatasan, sehingga wajib meminta saran rekan kerja dan
+              jamaah.</p>
+            <span class="concept-tag">Berpikir</span>
+          </div>
+        </div>
+        <!-- 3. Akar Masalah -->
+        <div class="concept-card" data-category="Berpikir">
+          <div class="concept-card-icon">🔍</div>
+          <div class="concept-card-info">
+            <h4>Melihat Akar Masalah / Esensi vs Formalitas</h4>
+            <p>Fokus mencari penyebab utama kerusakan atau kegagalan sistem, bukan sekadar memoles formalitas permukaan.
+            </p>
+            <span class="concept-tag">Berpikir</span>
+          </div>
+        </div>
+        <!-- 4. Outcome vs Aktivitas -->
+        <div class="concept-card" data-category="Perubahan Manusia">
+          <div class="concept-card-icon">🎯</div>
+          <div class="concept-card-info">
+            <h4>Outcome vs Aktivitas / Hasil Riil</h4>
+            <p>Mengukur keberhasilan kerja dari dampak nyata yang dirasakan jamaah, bukan sekadar daftar kesibukan
+              laporan kerja.</p>
+            <span class="concept-tag">Perubahan</span>
+          </div>
+        </div>
+        <!-- 5. Mengubah Manusia -->
+        <div class="concept-card" data-category="Perubahan Manusia">
+          <div class="concept-card-icon">🌱</div>
+          <div class="concept-card-info">
+            <h4>Mengubah Manusia / Dakwah Nilai</h4>
+            <p>Mengedepankan pembinaan karakter, pola pikir, dan pemahaman nilai agar perubahan perilaku bersifat tulus
+              dan awet.</p>
+            <span class="concept-tag">Perubahan</span>
+          </div>
+        </div>
+        <!-- 6. Behavior Gap -->
+        <div class="concept-card" data-category="Perubahan Manusia">
+          <div class="concept-card-icon">⚖️</div>
+          <div class="concept-card-info">
+            <h4>Menyadari & Memperbaiki Behavior Gap</h4>
+            <p>Mengidentifikasi jurang pemisah antara teori kebaikan yang sering kita ucapkan dengan perilaku kita di
+              lapangan.</p>
+            <span class="concept-tag">Perubahan</span>
+          </div>
+        </div>
+        <!-- 7. Akhlak -->
+        <div class="concept-card" data-category="Perubahan Manusia">
+          <div class="concept-card-icon">✨</div>
+          <div class="concept-card-info">
+            <h4>Akhlak Mulia / Kebersihan & Kerapian</h4>
+            <p>Menerjemahkan keimanan dalam akhlak nyata sehari-hari, termasuk menjaga kerapian fisik, tutur kata, dan
+              kebersihan.</p>
+            <span class="concept-tag">Perubahan</span>
+          </div>
+        </div>
+        <!-- 8. Delegasi -->
+        <div class="concept-card" data-category="Kepemimpinan">
+          <div class="concept-card-icon">👑</div>
+          <div class="concept-card-info">
+            <h4>Delegasi & Mempercayai Tim</h4>
+            <p>Membagi tanggung jawab secara terencana dan memberikan ruang bertumbuh bagi tim pelaksana di bawah kita.
+            </p>
+            <span class="concept-tag">Kepemimpinan</span>
+          </div>
+        </div>
+        <!-- 9. Evaluasi -->
+        <div class="concept-card" data-category="Kepemimpinan">
+          <div class="concept-card-icon">📊</div>
+          <div class="concept-card-info">
+            <h4>Evaluasi Rutin / Kontrol Kualitas</h4>
+            <p>Melakukan tinjauan berkala terhadap program dan hasil pelayanan jamaah secara jujur demi perbaikan
+              berkelanjutan.</p>
+            <span class="concept-tag">Kepemimpinan</span>
+          </div>
+        </div>
+        <!-- 10. Budaya -->
+        <div class="concept-card" data-category="Kepemimpinan">
+          <div class="concept-card-icon">🏫</div>
+          <div class="concept-card-info">
+            <h4>Budaya Organisasi / Budaya Belajar</h4>
+            <p>Membangun iklim keterbukaan untuk terus mengkritik diri, belajar dari kesalahan, dan tumbuh bersama
+              secara kolektif.</p>
+            <span class="concept-tag">Kepemimpinan</span>
+          </div>
+        </div>
+        <!-- 11. Pelayanan Manusia -->
+        <div class="concept-card" data-category="Pelayanan">
+          <div class="concept-card-icon">🕌</div>
+          <div class="concept-card-info">
+            <h4>Pelayanan Manusia / Menghargai Sesama</h4>
+            <p>Melayani jamaah dengan ketulusan hati tertinggi, menaruh respek penuh tanpa memandang latar belakang
+              sosial.</p>
+            <span class="concept-tag">Pelayanan</span>
+          </div>
+        </div>
+        <!-- 12. Kenyamanan Jamaah -->
+        <div class="concept-card" data-category="Pelayanan">
+          <div class="concept-card-icon">💚</div>
+          <div class="concept-card-info">
+            <h4>Kenyamanan Jamaah / Pengelolaan Fasilitas</h4>
+            <p>Memastikan seluruh fasilitas fisik masjid dan alur pelayanan jamaah selalu bersih, wangi, tertib, dan
+              nyaman.</p>
+            <span class="concept-tag">Pelayanan</span>
+          </div>
+        </div>
+        <!-- 13. Ilmu Menjadi Amal -->
+        <div class="concept-card" data-category="Tadabbur & Muhasabah">
+          <div class="concept-card-icon">📝</div>
+          <div class="concept-card-info">
+            <h4>Ilmu Menjadi Amal / Anti Jalan-Pintas</h4>
+            <p>Menghindari sikap sekadar menghafal ilmu tanpa diniatkan untuk dipraktikkan langsung dalam bentuk
+              tindakan nyata.</p>
+            <span class="concept-tag">Muhasabah</span>
+          </div>
+        </div>
+        <!-- 14. Muhasabah -->
+        <div class="concept-card" data-category="Tadabbur & Muhasabah">
+          <div class="concept-card-icon">🕯️</div>
+          <div class="concept-card-info">
+            <h4>Muhasabah / Menilai Diri / Ingat Maut</h4>
+            <p>Menyediakan waktu khusus untuk mengintrospeksi diri, mengingat tanggung jawab akhirat, dan menyadari
+              kelemahan diri.</p>
+            <span class="concept-tag">Muhasabah</span>
+          </div>
+        </div>
+        <!-- 15. Tazkiyatun Nafs -->
+        <div class="concept-card" data-category="Tadabbur & Muhasabah">
+          <div class="concept-card-icon">💧</div>
+          <div class="concept-card-info">
+            <h4>Tazkiyatun Nafs / Pembersihan Hati</h4>
+            <p>Menjaga kemurnian niat dalam berkhidmat, menjauhi penyakit hati seperti riya, sombong, iri, dan gila
+              kehormatan.</p>
+            <span class="concept-tag">Muhasabah</span>
+          </div>
+        </div>
+        <!-- 16. Amanah -->
+        <div class="concept-card" data-category="Tadabbur & Muhasabah">
+          <div class="concept-card-icon">🔐</div>
+          <div class="concept-card-info">
+            <h4>Menuntaskan Amanah / Tanggung Jawab</h4>
+            <p>Berkomitmen menyelesaikan setiap tugas yang dibebankan kepada kita secara tuntas dan bertanggung jawab
+              penuh.</p>
+            <span class="concept-tag">Muhasabah</span>
+          </div>
+        </div>
+        <!-- 17. Disiplin -->
+        <div class="concept-card" data-category="Tadabbur & Muhasabah">
+          <div class="concept-card-icon">⏱️</div>
+          <div class="concept-card-info">
+            <h4>Disiplin / Ketepatan Waktu & Janji</h4>
+            <p>Menghargai waktu dan amanah janji temu sebagai cerminan integritas pribadi seorang mukmin sejati.</p>
+            <span class="concept-tag">Muhasabah</span>
+          </div>
+        </div>
+        <!-- 18. Ownership -->
+        <div class="concept-card" data-category="Kepemimpinan">
+          <div class="concept-card-icon">🔑</div>
+          <div class="concept-card-info">
+            <h4>Berkarya Sebagai Pemilik (Ownership)</h4>
+            <p>Bekerja dengan penuh inisiatif dan tanggung jawab layaknya pemilik lembaga, bukan sekadar melunasi
+              formalitas tugas.</p>
+            <span class="concept-tag">Kepemimpinan</span>
+          </div>
+        </div>
+        <!-- 19. Servant Leadership -->
+        <div class="concept-card" data-category="Kepemimpinan">
+          <div class="concept-card-icon">🤝</div>
+          <div class="concept-card-info">
+            <h4>Kepemimpinan sebagai Pelayanan / Servant Leadership</h4>
+            <p>Memosisikan diri sebagai pelayan tim dan jamaah, mengayomi tanpa bersikap feodal, hierarkis, atau saling
+              menyalahkan.</p>
+            <span class="concept-tag">Kepemimpinan</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHY MENTARI HATI DIFFERENT (MENGAPA BERBEDA) -->
+      <div class="admin-title-sec"
+        style="justify-content: center; font-size: 1.6rem; margin-top: 50px; margin-bottom: 12px;">
+        Mengapa Mentari Hati Berbeda?
+      </div>
+      <p
+        style="text-align: center; color: var(--text-secondary); max-width: 650px; margin: 0 auto 30px; font-size: 0.95rem;">
+        Membawa perubahan dari sistem pembelajaran pasif menuju platform pembinaan karakter yang berorientasi pada
+        tindakan nyata.
+      </p>
+
+      <div class="comparison-grid">
+        <!-- Card 1: Traditional App -->
+        <div class="comp-card-new">
+          <div class="comp-card-title">
+            <span class="comp-item-icon">📱</span>
+            <span>Aplikasi Pembelajaran Biasa</span>
+          </div>
+
+          <div class="comp-item-row">
+            <span class="comp-item-icon" style="color: #ef4444;">❌</span>
+            <div class="comp-item-text">
+              <strong>Pasif Membaca</strong><br>
+              Pengguna hanya membaca materi, menandai selesai, lalu teori terlupakan begitu saja.
+            </div>
+          </div>
+
+          <div class="comp-item-row">
+            <span class="comp-item-icon" style="color: #ef4444;">❌</span>
+            <div class="comp-item-text">
+              <strong>Ujian Kuis Hafalan</strong><br>
+              Menilai kecerdasan berdasarkan ingatan hafalan teks, bukan pemahaman esensi atau aplikasi.
+            </div>
+          </div>
+
+          <div class="comp-item-row">
+            <span class="comp-item-icon" style="color: #ef4444;">❌</span>
+            <div class="comp-item-text">
+              <strong>Tanpa Aksi Lapangan</strong><br>
+              Tidak ada alur yang memandu atau memotivasi pengguna untuk mempraktikkan ilmu dalam kehidupan.
+            </div>
+          </div>
+
+          <div class="comp-item-row">
+            <span class="comp-item-icon" style="color: #ef4444;">❌</span>
+            <div class="comp-item-text">
+              <strong>Pembinaan Meraba-raba</strong><br>
+              Fasilitator membuat program berdasarkan asumsi tanpa mengetahui kendala riil yang dihadapi tim.
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Mentari Hati -->
+        <div class="comp-card-new premium">
+          <div class="comp-card-title">
+            <span class="comp-item-icon">🌱</span>
+            <span>Mentari Hati (Behavior Change Engine)</span>
+          </div>
+
+          <div class="comp-item-row">
+            <span class="comp-item-icon" style="color: var(--emerald-400);">✅</span>
+            <div class="comp-item-text">
+              <strong>Belajar Aktif & Praktis</strong><br>
+              Menghubungkan 790+ materi ke dalam 19 konsep inti pembentuk karakter secara terarah.
+            </div>
+          </div>
+
+          <div class="comp-item-row">
+            <span class="comp-item-icon" style="color: var(--emerald-400);">✅</span>
+            <div class="comp-item-text">
+              <strong>Latihan Keputusan</strong><br>
+              Melatih pengambilan keputusan dilematis melalui 3 Brain Games Islami secara interaktif.
+            </div>
+          </div>
+
+          <div class="comp-item-row">
+            <span class="comp-item-icon" style="color: var(--emerald-400);">✅</span>
+            <div class="comp-item-text">
+              <strong>Refleksi & Komitmen</strong><br>
+              Mengidentifikasi Behavior Gap pribadi dan mengunci komitmen tindakan nyata 7 hari.
+            </div>
+          </div>
+
+          <div class="comp-item-row">
+            <span class="comp-item-icon" style="color: var(--emerald-400);">✅</span>
+            <div class="comp-item-text">
+              <strong>Evaluasi & Diskusi CFM</strong><br>
+              Melaporkan keberhasilan/hambatan secara jujur serta berdiskusi terarah bersama fasilitator.
+            </div>
+          </div>
+
+          <div class="comp-item-row">
+            <span class="comp-item-icon" style="color: var(--emerald-400);">🚀</span>
+            <div class="comp-item-text">
+              <strong>Perubahan Perilaku Nyata</strong><br>
+              Membina karakter pengurus secara berkelanjutan melalui data analitik yang presisi.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATISTIK UTAMA (REAL-TIME DATA) -->
+      <div class="stats-grid-new" style="margin-top: 40px;">
+        <div class="stat-card-new">
+          <div class="stat-card-num" id="statTotalMateri">500+</div>
+          <div class="stat-card-label">Materi</div>
+          <div class="stat-card-sub">Pemikiran & Fatwa</div>
+        </div>
+
+        <div class="stat-card-new">
+          <div class="stat-card-num" id="statTotalQuiz">1500+</div>
+          <div class="stat-card-label">Kuis AI</div>
+          <div class="stat-card-sub">Skenario Interaktif</div>
+        </div>
+
+        <div class="stat-card-new">
+          <div class="stat-card-num" id="statTotalGame">1500+</div>
+          <div class="stat-card-label">Simulasi Game</div>
+          <div class="stat-card-sub">3 Brain Games Islami</div>
+        </div>
+
+        <div class="stat-card-new">
+          <div class="stat-card-num">100%</div>
+          <div class="stat-card-label">Gratis</div>
+          <div class="stat-card-sub">Bagi Seluruh MZ</div>
+        </div>
+
+        <div class="stat-card-new">
+          <div class="stat-card-num">7 Hari</div>
+          <div class="stat-card-label">Evaluasi Aksi</div>
+          <div class="stat-card-sub">Siklus Tindakan Nyata</div>
+        </div>
+
+        <div class="stat-card-new" style="background: rgba(16, 185, 129, 0.04); border-color: rgba(16, 185, 129, 0.2);">
+          <div class="stat-card-num" style="color: var(--emerald-400);">AI Powered</div>
+          <div class="stat-card-label" style="color: var(--emerald-400);">Engine</div>
+          <div class="stat-card-sub">Generator Otomatis</div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD Fasilitator (FITUR KHUSUS ADMIN) -->
+      <div class="pembina-section" style="margin-top: 50px;">
+        <div class="admin-title-sec"
+          style="justify-content: center; font-size: 1.6rem; margin-bottom: 8px; color: var(--text-gold);">
+          🛡️ Fitur Khusus Admin & Fasilitator (BKMZ/Pusat)
+        </div>
+        <p
+          style="text-align: center; color: var(--text-secondary); max-width: 700px; margin: 0 auto 30px; font-size: 0.92rem; line-height: 1.5;">
+          Mentari Hati menyediakan kendali penuh bagi Fasilitator untuk memetakan sebaran gap perilaku pengurus,
+          mengarahkan fokus mingguan, dan mengevaluasi hambatan di lapangan secara sistematis.
+        </p>
+
+        <div class="pembina-grid">
+          <!-- 1. Real-time Analytics -->
+          <div class="pembina-card">
+            <div class="pembina-card-icon">📊</div>
+            <h4>Real-Time Analytics & Heatmap</h4>
+            <p>Memantau KPI keaktifan (Success Rate, Follow-Up Rate) serta visualisasi sebaran Behavior Gap terbesar
+              pengurus lewat peta warna (Heatmap).</p>
+          </div>
+
+          <!-- 2. Weekly Focus -->
+          <div class="pembina-card">
+            <div class="pembina-card-icon">🎯</div>
+            <h4>Weekly Focus (Tema Mingguan)</h4>
+            <p>Menentukan satu konsep inti pembinaan yang menjadi spanduk utama di Beranda pekan ini beserta 3 materi
+              pendukungnya.</p>
+          </div>
+
+          <!-- 3. Coffee Morning Control -->
+          <div class="pembina-card">
+            <div class="pembina-card-icon">☕</div>
+            <h4>CFM (Coffee Morning) Control</h4>
+            <p>Menyusun target perbaikan perilaku dan pertanyaan pemantik diskusi yang langsung tampil sebagai panduan
+              interaktif di forum CFM bersama.</p>
+          </div>
+
+          <!-- 4. AI Game Asset Generator -->
+          <div class="pembina-card">
+            <div class="pembina-card-icon">🤖</div>
+            <h4>AI Game & Scenario Generator</h4>
+            <p>AI secara otomatis menyusun kuis, simulasi MOBA Kehidupan (Decision Maker), dan skenario game lainnya
+              berdasarkan naskah materi tanpa coding.</p>
+          </div>
+
+          <!-- 5. Auto Recommendation -->
+          <div class="pembina-card">
+            <div class="pembina-card-icon">📈</div>
+            <h4>Auto Recommendation Theme</h4>
+            <p>Rekomendasi otomatis materi pembinaan pekan depan berdasarkan persentase hambatan tindakan nyata terbesar
+              yang dialami pengurus di lapangan.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK START GUIDE FOR ROLES -->
+      <div class="admin-title-sec" style="justify-content: center; font-size: 1.6rem; margin-bottom: 12px;">
+        Panduan Praktis Mulai Cepat
+      </div>
+      <p
+        style="text-align: center; color: var(--text-secondary); max-width: 650px; margin: 0 auto 30px; font-size: 0.95rem;">
+        Langkah awal berdasarkan peran Anda dalam mengoperasikan sistem Mentari Hati.
+      </p>
+
+      <div class="guide-columns">
+        <!-- Guide Pengurus -->
+        <div class="guide-card">
+          <div class="guide-header">
+            <span class="guide-role-icon">👤</span>
+            <div>
+              <h3>Untuk Pengurus & Anggota</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">Membaca, merenungkan, dan membiasakan
+                tindakan nyata.</p>
+            </div>
+          </div>
+          <ul class="guide-steps">
+            <li class="guide-step-item">
+              <span class="guide-step-num">0</span>
+              <span><strong>Daftar akun</strong> terlebih dahulu di halaman <a href="daftar.html" style="color: var(--emerald-400); font-weight: 700;">Daftar Anggota</a> dengan data Majelis Zikir Anda.</span>
+            </li>
+            <li class="guide-step-item">
+              <span class="guide-step-num">1</span>
+              <span>Login dengan Google di halaman utama menggunakan email yang didaftarkan.</span>
+            </li>
+            <li class="guide-step-item">
+              <span class="guide-step-num">2</span>
+              <span>Buka materi fokus mingguan yang ditentukan di Beranda.</span>
+            </li>
+            <li class="guide-step-item">
+              <span class="guide-step-num">3</span>
+              <span>Baca/dengarkan materi, lalu jawab kuis AI hingga selesai.</span>
+            </li>
+            <li class="guide-step-item">
+              <span class="guide-step-num">4</span>
+              <span>Isi refleksi dampak, pilih Behavior Gap, dan simpan komitmen tindakan.</span>
+            </li>
+            <li class="guide-step-item">
+              <span class="guide-step-num">5</span>
+              <span>Ikuti diskusi <strong>CFM (Coffee Morning)</strong> bersama fasilitator untuk memperdalam
+                komitmen.</span>
+            </li>
+            <li class="guide-step-item">
+              <span class="guide-step-num">6</span>
+              <span>Kembali setelah 7 hari untuk melaporkan progres di menu <strong>Refleksi</strong>.</span>
+            </li>
+          </ul>
+          <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle); text-align: center;">
+            <a href="daftar.html" id="guide-daftar-btn"
+              style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--emerald-500), var(--emerald-400)); color: #0a0f0a; font-weight: 800; padding: 10px 24px; border-radius: 8px; font-size: 0.9rem; text-decoration: none; transition: opacity 0.2s;">
+              📋 Daftar Anggota Sekarang
+            </a>
+          </div>
+        </div>
+
+        <!-- Guide Fasilitator -->
+        <div class="guide-card" style="border-color: var(--border-gold);">
+          <div class="guide-header">
+            <span class="guide-role-icon">🕌</span>
+            <div>
+              <h3>Untuk Admin BKMZ / Fasilitator</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">Menganalisis data sebaran gap dan
+                mengontrol fokus pembinaan.</p>
+            </div>
+          </div>
+          <ul class="guide-steps">
+            <li class="guide-step-item">
+              <span class="guide-step-num">1</span>
+              <span>Login dengan email admin yang terdaftar (BKMZ/Pusat).</span>
+            </li>
+            <li class="guide-step-item">
+              <span class="guide-step-num">2</span>
+              <span>Masuk ke menu dropdown profil &rarr; <strong>Dashboard Admin</strong>.</span>
+            </li>
+            <li class="guide-step-item">
+              <span class="guide-step-num">3</span>
+              <span>Gunakan heatmap behavior gap untuk melihat kendala terbesar pengurus Anda.</span>
+            </li>
+            <li class="guide-step-item">
+              <span class="guide-step-num">4</span>
+              <span>Tentukan konsep "Fokus Minggu Ini" dan tentukan 3 materi pendukung.</span>
+            </li>
+            <li class="guide-step-item">
+              <span class="guide-step-num">5</span>
+              <span>Gunakan filter BKMZ dan Jabatan (Role) untuk memantau keaktifan secara real-time.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- FREQUENTLY ASKED QUESTIONS -->
+      <div class="admin-title-sec" style="justify-content: center; font-size: 1.6rem; margin-bottom: 30px;">
+        Pertanyaan yang Sering Diajukan (FAQ)
+      </div>
+
+      <div class="faq-container">
+        <!-- FAQ 1 -->
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Apakah data refleksi dan komitmen saya digunakan untuk penilaian kinerja/raport?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              <strong>Tidak sama sekali.</strong> Tujuan sistem ini adalah membantu pengembangan karakter secara tulus.
+              Dasbor admin BKMZ hanya merangkum statistik global (seperti jumlah orang yang aktif membaca/kuis dan
+              persentase sebaran gap) demi merumuskan tema pembinaan berikutnya agar tepat sasaran, bukan untuk menilai
+              kinerja individu secara negatif.
+            </p>
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Bagaimana jika setelah 7 hari saya gagal merealisasikan komitmen tindakan saya?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Tidak ada hukuman, teguran, atau pengurangan skor. Kegagalan atau hambatan adalah hal yang lumrah dalam
+              proses perbaikan diri. Di halaman <strong>Refleksi</strong>, Anda cukup memilih tombol <em>Belum/Mengalami
+                Hambatan</em> dan menuliskan kendala apa yang Anda rasakan secara jujur. Data ini sangat berharga bagi
+              Fasilitator untuk memberikan dukungan sistemik (seperti perbaikan fasilitas atau panduan praktis).
+            </p>
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Apakah saya harus membaca seluruh 790+ materi yang ada di platform ini?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              <strong>Tidak perlu tergesa-gesa.</strong> Keunggulan utama sistem baru ini adalah mengelompokkan 790+
+              materi pembinaan ke dalam 19 konsep pola pikir utama. Fokuslah membaca materi yang sedang dijadikan
+              spanduk <em>Fokus Minggu Ini</em> di Beranda atau materi pembinaan CFM bersama. Satu materi yang
+              melahirkan perubahan nyata jauh lebih bernilai dibanding membaca 100 materi yang sekadar lewat di ingatan.
+            </p>
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Bagaimana cara melakukan sesi CFM (Coffie Morning) secara online?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Sesi <strong>CFM (Coffie Morning)</strong> sangat dianjurkan dilakukan secara tatap muka (offline) atau
+              menggunakan aplikasi video konferensi interaktif (seperti Zoom atau Google Meet) yang dipandu langsung
+              oleh seorang fasilitator. Mengingat inti dari CFM adalah proses menggali pemikiran melalui "teknik
+              bertanya dan tanya-tulis" (bukan ceramah), interaksi langsung dan real-time sangatlah penting untuk
+              kesuksesannya. Fitur diskusi di dalam aplikasi ini (kolom Diskusi) dapat difungsikan sebagai wadah berbagi
+              pemahaman awal sebelum diskusi, namun <strong>bukan</strong> ditujukan sebagai pengganti penuh dialog
+              aktif CFM itu sendiri.
+            </p>
+          </div>
+        </div>
+
+        <!-- FAQ 5 -->
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Saya seorang admin BKMZ, bagaimana cara membatasi pengurus yang tampil di dasbor saya?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Saat Anda login sebagai akun dengan tingkat otoritas daerah (misal BKMZ DKI Jakarta), sistem secara
+              otomatis mendeteksi profil Anda dan langsung mengunci (auto-lock) tabel dasbor admin Anda untuk hanya
+              menampilkan daftar pengurus MZ yang berasal dari wilayah BKMZ DKI Jakarta saja. Anda juga dapat
+              menggunakan filter Jabatan (Role) untuk menapis data secara spesifik.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALL TO ACTION -->
+      <div class="cta-container">
+        <h3 style="color: var(--text-gold); font-size: 1.3rem; font-weight: 800; margin-bottom: 8px;">Sudah Siap Memulai
+          Perubahan Kecil Hari Ini?</h3>
+        <p
+          style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 24px; max-width: 600px; margin-left: auto; margin-right: auto;">
+          Mari jadikan ilmu yang kita baca sebagai amalan nyata yang berdampak bagi diri kita, tim pelayanan, dan
+          kenyamanan jamaah.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+          <a href="daftar.html" id="cta-daftar-btn"
+            style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--emerald-500), var(--emerald-400)); color: #0a0f0a; font-weight: 800; padding: 14px 32px; border-radius: 10px; font-size: 1rem; text-decoration: none; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.35); transition: opacity 0.2s;">
+            📋 Daftar Anggota — Gratis
+          </a>
+          <button class="btn btn-secondary"
+            style="border: 1px solid var(--border-subtle); color: var(--text-secondary); padding: 14px 28px;"
+            onclick="window.location.href='index.html'">🚀 Sudah Punya Akun? Masuk</button>
+        </div>
+        <p style="margin-top: 14px; font-size: 0.8rem; color: var(--text-muted);">
+          Platform ini 100% gratis untuk seluruh pengurus Majelis Zikir dibawah Naungan Yayasan Abdul Khalik Fajduani (YAKF).
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="scrollTopMount"></div>
+  <div id="footerMount"></div>
+
+  <script type="module">
+    import { initPage } from './js/app.js?v=16.0';
+    import { loadFatwaData, searchFatwa, getAudioCount, animateCounter } from './js/data.js?v=16.0';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initPage('welcome');
+      initLandingPageInteractive();
+      loadRealtimeStats();
+    });
+
+    async function loadRealtimeStats() {
+      try {
+        const allData = await loadFatwaData();
+        const all = searchFatwa('');
+        const audio = getAudioCount();
+
+        const statTotalMateri = document.getElementById('statTotalMateri');
+        const statTotalQuiz = document.getElementById('statTotalQuiz');
+        const statTotalGame = document.getElementById('statTotalGame');
+
+        if (statTotalMateri) animateCounter(statTotalMateri, all.length);
+        if (statTotalQuiz) animateCounter(statTotalQuiz, all.length * 10); // 10 questions per material
+        if (statTotalGame) animateCounter(statTotalGame, all.length * 3); // 3 games per material
+      } catch (e) {
+        console.warn("Gagal memuat statistik real-time:", e);
+      }
+    }
+
+    function initLandingPageInteractive() {
+      // 1. Sandbox tab navigation logic
+      const tabs = document.querySelectorAll('.sandbox-tab');
+      const panels = document.querySelectorAll('.sandbox-panel');
+      const flowSteps = document.querySelectorAll('.loop-step');
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          flowSteps.forEach(f => f.classList.remove('active'));
+
+          tab.classList.add('active');
+          const stepNum = tab.dataset.step;
+          document.getElementById(`panel-${stepNum}`).classList.add('active');
+          const activeFlowStep = document.getElementById(`flow-step-${stepNum}`);
+          if (activeFlowStep) activeFlowStep.classList.add('active');
+        });
+      });
+
+      // Connect visual flow map to sandbox click
+      flowSteps.forEach(fs => {
+        fs.addEventListener('click', () => {
+          const stepNum = fs.dataset.step;
+          const btn = document.getElementById(`tab-btn-${stepNum}`);
+          if (btn) {
+            btn.click();
+            // Scroll sandbox into view on mobile
+            document.querySelector('.sandbox-container').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+
+      // Step 1: Mock audio player simulation
+      const demoPlayBtn = document.getElementById('demoPlayBtn');
+      const demoProgressFill = document.getElementById('demoProgressFill');
+      const demoTime = document.getElementById('demoTime');
+      const demoReadBtn = document.getElementById('demoReadBtn');
+      let audioPlaying = false;
+      let audioProgress = 0;
+      let playInterval = null;
+
+      demoPlayBtn.addEventListener('click', () => {
+        if (audioPlaying) {
+          clearInterval(playInterval);
+          demoPlayBtn.textContent = '▶';
+          audioPlaying = false;
+        } else {
+          demoPlayBtn.textContent = '⏸';
+          audioPlaying = true;
+          playInterval = setInterval(() => {
+            audioProgress += 1.5;
+            if (audioProgress >= 100) {
+              audioProgress = 100;
+              clearInterval(playInterval);
+              demoPlayBtn.textContent = '▶';
+              audioPlaying = false;
+            }
+            demoProgressFill.style.width = `${audioProgress}%`;
+
+            const totalSec = 225; // 3m 45s
+            const currentSec = Math.floor((audioProgress / 100) * totalSec);
+            const m = Math.floor(currentSec / 60);
+            const s = currentSec % 60;
+            demoTime.textContent = `${m}:${s < 10 ? '0' : ''}${s} / 3:45`;
+          }, 100);
+        }
+      });
+
+      demoReadBtn.addEventListener('click', () => {
+        demoReadBtn.classList.add('read-done');
+        demoReadBtn.textContent = '✓ Progres Tersimpan di Database';
+        setTimeout(() => {
+          document.getElementById('tab-btn-2').click();
+        }, 1200);
+      });
+
+      // Step 2: Quiz simulation
+      const quizOpts = document.querySelectorAll('.mock-quiz-opt');
+      const feedback = document.getElementById('demoQuizFeedback');
+
+      quizOpts.forEach(opt => {
+        opt.addEventListener('click', () => {
+          quizOpts.forEach(o => o.className = 'mock-quiz-opt');
+          feedback.style.display = 'block';
+
+          if (opt.dataset.correct === 'true') {
+            opt.classList.add('opt-correct');
+            feedback.innerHTML = `<span style="color:var(--text-accent); font-weight:700;">✓ Benar!</span> Langkah ini berfokus mendengarkan kendala sistem kerja terlebih dahulu (akar masalah) dan memberikan pembekalan nilai moral ketimbang sekadar hukuman fisik/denda (mengubah manusia).`;
+            setTimeout(() => {
+              document.getElementById('tab-btn-3').click();
+            }, 2500);
+          } else {
+            opt.classList.add('opt-wrong');
+            feedback.innerHTML = `<span style="color:#ff6659; font-weight:700;">✗ Belum Tepat.</span> Cobalah tindakan yang menyelesaikan akar masalah tanpa meninggalkan sisi pembinaan manusia.`;
+          }
+        });
+      });
+
+      // Step 3: Game Preview tabs simulation
+      const gameBtns = [
+        document.getElementById('demoGameBtn1'),
+        document.getElementById('demoGameBtn2'),
+        document.getElementById('demoGameBtn3')
+      ];
+      const gameDescText = document.getElementById('demoGameDescText');
+      const gameDescs = {
+        1: `<strong>🧩 Wisdom Match (Pencocok Hikmah)</strong>: Cocokkan masalah realita kehidupan dengan solusi akhlak yang tepat dan membumi. Waktu luang untuk tadabbur.`,
+        2: `<strong>⚖️ Decision Maker (MOBA Kehidupan)</strong>: Hadapi studi kasus dilematis secara acak dari sudut pandang kepemimpinan. Pilih tindakan bijaksana.`,
+        3: `<strong>🌊 Flow of Wisdom (Jalan Mengalir)</strong>: Pandu air menuju samudra, hindari lava ego dan jebakan emas duniawi melalui keputusan yang tepat.`
+      };
+      gameBtns.forEach((gBtn, index) => {
+        if (gBtn) {
+          gBtn.addEventListener('click', () => {
+            gameBtns.forEach(b => b.classList.remove('active'));
+            gBtn.classList.add('active');
+            gameDescText.innerHTML = gameDescs[index + 1];
+          });
+        }
+      });
+
+      const demoGameNextBtn = document.getElementById('demoGameNextBtn');
+      if (demoGameNextBtn) {
+        demoGameNextBtn.addEventListener('click', () => {
+          document.getElementById('tab-btn-4').click();
+        });
+      }
+
+      // Step 4: Impact & Gap selectors simulation
+      const impactBtns = document.querySelectorAll('.mock-impact-btn');
+      impactBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          impactBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      const gapItems = document.querySelectorAll('.mock-gap-item');
+      gapItems.forEach(item => {
+        item.addEventListener('click', () => {
+          gapItems.forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+          setTimeout(() => {
+            document.getElementById('tab-btn-5').click();
+          }, 800);
+        });
+      });
+
+      // Step 5: Commitment locking
+      const demoFillBtn = document.getElementById('demoFillBtn');
+      const demoCommitText = document.getElementById('demoCommitText');
+      const demoCommitBtn = document.getElementById('demoCommitBtn');
+      const demoCommitSuccess = document.getElementById('demoCommitSuccess');
+
+      demoFillBtn.addEventListener('click', () => {
+        demoCommitText.value = 'Pekan ini saya akan mendatangi minimal 3 jamaah untuk meminta masukan langsung tentang kerapian fasilitas masjid.';
+      });
+
+      demoCommitBtn.addEventListener('click', () => {
+        if (!demoCommitText.value.trim()) {
+          alert('Silakan tulis atau pilih contoh komitmen terlebih dahulu!');
+          return;
+        }
+        demoCommitSuccess.style.display = 'block';
+        document.getElementById('demoFinalCommitText').textContent = `"${demoCommitText.value}"`;
+        setTimeout(() => {
+          document.getElementById('tab-btn-6').click();
+        }, 1800);
+      });
+
+      // Step 6: CFM Discussion
+      const demoCfmNextBtn = document.getElementById('demoCfmNextBtn');
+      if (demoCfmNextBtn) {
+        demoCfmNextBtn.addEventListener('click', () => {
+          document.getElementById('tab-btn-7').click();
+        });
+      }
+
+      // Step 7: Follow-up evaluation
+      const btnYes = document.getElementById('demoBtnYes');
+      const btnNo = document.getElementById('demoBtnNo');
+      const evalResult = document.getElementById('demoEvalResult');
+      const evalButtons = document.getElementById('demoEvalButtons');
+
+      btnYes.addEventListener('click', () => {
+        evalButtons.style.display = 'none';
+        evalResult.style.display = 'block';
+        evalResult.style.background = 'rgba(16,185,129,0.15)';
+        evalResult.style.border = '1px solid var(--border-hover)';
+        evalResult.innerHTML = `
+          <span style="color:var(--text-accent); font-weight:700; font-size:1rem; display:block; margin-bottom:4px;">🌟 Komitmen Terlaksana!</span>
+          Hebat! Karakter Anda bertumbuh satu tingkat lebih baik. Statistik konsep "Pelayanan Manusia" Anda bertambah di dasbor. Riwayat berhasil diarsipkan.
+        `;
+      });
+
+      btnNo.addEventListener('click', () => {
+        evalButtons.style.display = 'none';
+        evalResult.style.display = 'block';
+        evalResult.style.background = 'rgba(212,168,83,0.1)';
+        evalResult.style.border = '1px solid var(--border-gold)';
+        evalResult.innerHTML = `
+          <span style="color:var(--text-gold); font-weight:700; font-size:1rem; display:block; margin-bottom:4px;">🤝 Tetap Semangat!</span>
+          Komitmen diarsipkan sebagai bahan evaluasi kendala. Tidak ada penalti/pengurangan nilai. Anda bisa mencoba lagi di tema pekan depan!
+        `;
+      });
+
+      // FAQ Accordion logic
+      const faqQuestions = document.querySelectorAll('.faq-question');
+      faqQuestions.forEach(q => {
+        q.addEventListener('click', () => {
+          const item = q.parentElement;
+          const isActive = item.classList.contains('active');
+
+          document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+
+          if (!isActive) {
+            item.classList.add('active');
+          }
+        });
+      });
+
+      // Concepts Filter logic
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('.concept-card');
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const category = btn.dataset.filter;
+          cards.forEach(card => {
+            if (category === 'all' || card.dataset.category === category) {
+              card.classList.remove('hidden');
+            } else {
+              card.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // Navigate to topic
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          const titleEl = card.querySelector('h4');
+          if (titleEl) {
+            let topicName = titleEl.textContent.split('/')[0].trim();
+            window.location.href = `index.html?topic=${encodeURIComponent(topicName)}`;
+          }
+        });
+      });
+    }
+  </script>
+</body>
+
+</html>

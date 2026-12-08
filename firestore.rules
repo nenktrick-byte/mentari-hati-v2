@@ -1,0 +1,247 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: Cek apakah user adalah Admin berdasarkan email (FALLBACK - dipertahankan selama masa transisi)
+    function isAdmin() {
+      return request.auth != null &&
+             request.auth.token.email.lower() in [
+          'bkmz.dki@gmail.com',
+          'lukman513@gmail.com',
+          'ahwaludien@gmail.com',
+          'thmsgng@gmail.com',
+          'ulilwisanggenie@gmail.com',
+          'muhammadiqbalpb@gmail.com',
+          'muchamad.mudin@gmail.com',
+          'rhoesin@gmail.com'
+             ];
+    }
+
+    // Helper: Cek apakah user sudah login
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper: Cek apakah user memiliki role level tertentu di Firestore
+    function hasRoleLevel(minLevel) {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.token.email.lower())) &&
+             get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data.roleLevel >= minLevel;
+    }
+
+    // Helper: Cek apakah user adalah Admin (email-based ATAU Firestore role-based)
+    function isAdminUser() {
+      return isAdmin() || hasRoleLevel(4);
+    }
+
+    // =======================================================
+    // 1. Koleksi 'fatwa' (Daftar Materi/Fatwa)
+    // =======================================================
+    match /fatwa/{document} {
+      allow read: if true;
+      allow write: if isAdminUser();
+    }
+
+    // =======================================================
+    // 2. Koleksi 'users' (Data Profil/Role Pengguna)
+    // =======================================================
+    match /users/{email} {
+      allow read: if isAuthenticated() && (
+        request.auth.token.email.lower() == email.lower() ||
+        isAdminUser()
+      );
+      allow create: if isAuthenticated() &&
+                       request.auth.token.email.lower() == email.lower();
+      allow update: if isAuthenticated() && (
+        request.auth.token.email.lower() == email.lower() ||
+        isAdminUser()
+      );
+      allow delete: if isAdminUser();
+    }
+
+    // =======================================================
+    // 3. Koleksi 'reflections' (Refleksi Pengguna)
+    // =======================================================
+    match /reflections/{docId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.token.email.lower() ||
+        isAdminUser()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        resource.data.userId == request.auth.token.email.lower() ||
+        isAdminUser()
+      );
+      allow delete: if isAdminUser();
+    }
+
+    // =======================================================
+    // 4. Koleksi 'progress' (Progress Baca Materi)
+    // =======================================================
+    match /progress/{docId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.token.email.lower() ||
+        isAdminUser()
+      );
+      allow write: if isAuthenticated();
+    }
+
+    // =======================================================
+    // 5. Koleksi 'scores' (Skor Kuis/Game)
+    // =======================================================
+    match /scores/{docId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated();
+      allow delete: if isAdminUser();
+    }
+
+    // =======================================================
+    // 6. Koleksi 'cfm_config' (Konfigurasi CFM)
+    // =======================================================
+    match /cfm_config/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdminUser();
+    }
+
+    // =======================================================
+    // 7. Koleksi 'weekly_focus' (Fokus Minggu Ini)
+    // =======================================================
+    match /weekly_focus/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdminUser();
+    }
+
+    // =======================================================
+    // MASTER DATA — 8 Koleksi Baru (Fase 2A)
+    // Bisa dibaca semua user yang login, hanya Admin yang bisa menulis.
+    // master_region & master_bkmz bisa dibaca public (untuk form pendaftaran).
+    // =======================================================
+
+    match /master_region/{docId} {
+      allow read: if true;
+      allow write: if isAdminUser();
+    }
+
+    match /master_bkmz/{docId} {
+      allow read: if true;
+      allow write: if isAdminUser();
+    }
+
+    match /master_mz/{docId} {
+      allow read: if true;
+      allow write: if isAdminUser();
+    }
+
+    match /master_role/{docId} {
+      // Role hanya bisa ditulis oleh Super Admin (level 6)
+      allow read: if true;
+      allow write: if isAdmin() || hasRoleLevel(6);
+    }
+
+    match /master_job/{docId} {
+      allow read: if true;
+      allow write: if isAdminUser();
+    }
+
+    match /master_training_center/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdminUser();
+    }
+
+    match /master_training_program/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdminUser();
+    }
+
+    match /training_schedule/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdminUser();
+    }
+
+    // =======================================================
+    // KUIS & GAME ASSETS
+    // =======================================================
+
+    // Koleksi kuis aktif (v11.0) — semua user login bisa baca & tulis.
+    // Admin generate shared quiz, user simpan cache personal di sini.
+    // PENTING: pastikan rule ini sudah di-deploy ke Firebase sebelum
+    // mengakses kuis, agar tidak terjadi PERMISSION_DENIED yang
+    // menyebabkan 7000+ kuis dianggap hilang.
+    // Deploy: firebase deploy --only firestore:rules
+    match /quizzes_v11_0/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Koleksi kuis versi lama — hanya perlu izin DELETE untuk fungsi
+    // reset cache (deleteCachedQuiz). Read tidak diperlukan oleh kode baru.
+    match /quizzes_v10_4/{docId} {
+      allow delete: if isAuthenticated();
+    }
+    match /quizzes_v10_3/{docId} {
+      allow delete: if isAuthenticated();
+    }
+    match /quizzes_v10_2/{docId} {
+      allow delete: if isAuthenticated();
+    }
+    match /quizzes_v10_1/{docId} {
+      allow delete: if isAuthenticated();
+    }
+    match /quizzes_v10/{docId} {
+      allow delete: if isAuthenticated();
+    }
+    match /quizzes_v9/{docId} {
+      allow delete: if isAuthenticated();
+    }
+    match /quizzes_v8/{docId} {
+      allow delete: if isAuthenticated();
+    }
+    match /quizzes_v7/{docId} {
+      allow delete: if isAuthenticated();
+    }
+    match /quizzes_v6/{docId} {
+      allow delete: if isAuthenticated();
+    }
+    match /quizzes_v5/{docId} {
+      allow delete: if isAuthenticated();
+    }
+
+    // Asset Catalog — antrian generate yang diminta user non-admin.
+    // Semua user login bisa baca & tulis agar dapat mendaftarkan request.
+    match /asset_catalog/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Game Assets (decision, flow, memory, quiz) — hanya Admin yang boleh menulis.
+    match /game_assets/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdminUser();
+    }
+
+    // =======================================================
+    // DISKUSI & LAINNYA
+    // =======================================================
+    match /decision_logs/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /discussions/{fatwaId}/comments/{commentId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /config/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdminUser();
+    }
+
+    match /user_concept_progress/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+  }
+}

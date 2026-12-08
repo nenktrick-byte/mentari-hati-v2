@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Migrasi Database CSV ke Firestore</title>
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="stylesheet" href="css/main.css?v=16.0">
+  <style>
+    body { padding: 40px; background: var(--bg-deep); color: var(--text-primary); }
+    .migration-card { background: var(--bg-card); padding: 40px; border-radius: var(--radius-xl); max-width: 800px; margin: 0 auto; border: 1px solid var(--emerald-800); }
+    .log-box { background: #000; color: #0f0; padding: 20px; font-family: monospace; height: 300px; overflow-y: auto; margin-top: 20px; border-radius: 8px; border: 1px solid #333; line-height: 1.6; }
+    .log-line { margin-bottom: 4px; border-bottom: 1px dashed #222; padding-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="migration-card">
+      <h1 style="color: var(--emerald-400); margin-bottom: 10px;">Alat Migrasi Database Mentari Hati</h1>
+      <p style="color: var(--text-muted); margin-bottom: 30px;">Skrip ini akan mengambil data dari Google Sheets CSV Anda, lalu mengunggahnya ke Firestore agar aplikasi terbebas dari masalah error <code>localhost</code> (CORS).</p>
+      
+      <div id="authStatusBox" style="margin-bottom: 20px; padding: 15px; border-radius: 8px; text-align: center; font-size: 0.95rem; font-weight: 600; display: none;"></div>
+      <button id="loginBtn" class="btn btn-primary" style="width: 100%; justify-content: center; margin-bottom: 10px; display: none; background: var(--gold-400); color: #000;">🔑 Login sebagai Admin</button>
+      
+      <button id="startBtn" class="btn btn-primary" style="width: 100%; justify-content: center; display: none;">🚀 Mulai Eksekusi Migrasi</button>
+      <button id="seedBtn" class="btn btn-secondary" style="width: 100%; justify-content: center; margin-top: 10px; display: none; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa;">🌱 Seed Master Data ke Firestore</button>
+      <a href="index.html" id="backBtn" class="btn btn-secondary" style="width: 100%; justify-content: center; margin-top: 10px; display: none;">Kembali ke Halaman Utama</a>
+      
+      <div class="log-box" id="logBox">
+          <div class="log-line">Mengecek status autentikasi... Mohon tunggu.</div>
+      </div>
+  </div>
+
+  <script type="module">
+    import { runMigration, seedMasterData } from './js/data.js?v=16.0';
+    import { initAuth, onAuthChange, loginWithGoogle, isAdmin, getCurrentUser } from './js/auth.js?v=16.0';
+
+    const logBox = document.getElementById('logBox');
+    const startBtn = document.getElementById('startBtn');
+    const seedBtn = document.getElementById('seedBtn');
+    const backBtn = document.getElementById('backBtn');
+    const loginBtn = document.getElementById('loginBtn');
+    const authStatusBox = document.getElementById('authStatusBox');
+
+    function logMessage(msg) {
+        const div = document.createElement('div');
+        div.className = 'log-line';
+        div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        logBox.appendChild(div);
+        logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    // Monitor Auth State
+    onAuthChange((user) => {
+        authStatusBox.style.display = 'block';
+        if (!user) {
+            authStatusBox.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+            authStatusBox.style.border = '1px solid rgba(239, 68, 68, 0.3)';
+            authStatusBox.style.color = '#f87171';
+            authStatusBox.textContent = '⚠️ Anda belum login di localhost. Silakan login sebagai Admin terlebih dahulu.';
+            
+            loginBtn.style.display = 'flex';
+            startBtn.style.display = 'none';
+            seedBtn.style.display = 'none';
+            logBox.innerHTML = '<div class="log-line">Silakan klik tombol "Login sebagai Admin" di atas untuk melanjutkan...</div>';
+        } else if (!isAdmin()) {
+            authStatusBox.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+            authStatusBox.style.border = '1px solid rgba(239, 68, 68, 0.3)';
+            authStatusBox.style.color = '#f87171';
+            authStatusBox.textContent = `❌ Akses Ditolak: Akun (${user.email}) bukan merupakan Admin terdaftar.`;
+            
+            loginBtn.style.display = 'flex';
+            loginBtn.textContent = '🔑 Pindah ke Akun Admin Lain';
+            startBtn.style.display = 'none';
+            seedBtn.style.display = 'none';
+            logBox.innerHTML = '<div class="log-line">Gunakan email yang terdaftar sebagai admin di firebase-config.js dan Firestore Rules.</div>';
+        } else {
+            authStatusBox.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+            authStatusBox.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+            authStatusBox.style.color = '#34d399';
+            authStatusBox.textContent = `✅ Login berhasil sebagai Admin (${user.email})`;
+            
+            loginBtn.style.display = 'none';
+            startBtn.style.display = 'flex';
+            seedBtn.style.display = 'flex';
+            logBox.innerHTML = '<div class="log-line">Sistem siap. Silakan klik "Mulai Eksekusi Migrasi" atau "Seed Master Data" di atas...</div>';
+        }
+    });
+
+    // Inisialisasi Auth check
+    initAuth();
+
+    // Login Click Handler
+    loginBtn.addEventListener('click', async () => {
+        try {
+            await loginWithGoogle();
+        } catch (err) {
+            alert('Gagal login: ' + err.message);
+        }
+    });
+
+    // Seed Click Handler
+    seedBtn.addEventListener('click', async () => {
+        seedBtn.disabled = true;
+        startBtn.style.display = 'none';
+        seedBtn.textContent = '⏳ Sedang menyemai master data...';
+        
+        try {
+            await seedMasterData(logMessage);
+        } catch (err) {
+            logMessage(`❌ SEEDING GAGAL: ${err.message}`);
+        }
+        
+        seedBtn.style.display = 'none';
+        backBtn.style.display = 'flex';
+    });
+
+    startBtn.addEventListener('click', async () => {
+        startBtn.disabled = true;
+        seedBtn.style.display = 'none';
+        startBtn.textContent = '⏳ Sedang memigrasi data... Jangan tutup halaman ini!';
+        
+        try {
+            await runMigration(logMessage);
+            logMessage("🎉 SINKRONISASI SELESAI DENGAN SUKSES!");
+        } catch (err) {
+            logMessage(`❌ MIGRASI GAGAL: ${err.message}`);
+        }
+        
+        startBtn.style.display = 'none';
+        backBtn.style.display = 'flex';
+    });
+  </script>
+</body>
+</html>
